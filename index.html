@@ -1092,6 +1092,36 @@
       color: #047857;
     }
 
+    .badge-ig {
+      background: linear-gradient(135deg, #FDF2F8, #F5F3FF);
+      color: #BE185D;
+    }
+
+    .chip.ig-active {
+      background: linear-gradient(135deg, #E1306C, #833AB4);
+      color: #FFFFFF;
+      border-color: transparent;
+    }
+
+    .btn-ig {
+      background: linear-gradient(135deg, #E1306C, #833AB4);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(225, 48, 108, 0.25);
+    }
+
+    .ig-helper-box {
+      background: linear-gradient(135deg, #FDF2F8 0%, #F5F3FF 100%);
+      border-color: #FBCFE8;
+      padding: 13px;
+    }
+
+    .ig-parse-status {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #9D174D;
+    }
+
     .tm-chip {
       display: inline-flex;
       align-items: center;
@@ -2041,6 +2071,7 @@
         <div class="filter-row">
           <button class="chip active" data-recipe-filter="all" type="button">Alle Rezepte</button>
           <button class="chip" data-recipe-filter="tm" type="button">🌿 Thermomix</button>
+          <button class="chip" data-recipe-filter="ig" type="button">📸 Instagram</button>
           <button class="chip" data-recipe-filter="fav" type="button">⭐ Favoriten</button>
         </div>
 
@@ -2274,9 +2305,10 @@
         <button class="icon-btn" data-close-sheet type="button">✕</button>
       </div>
 
-      <div class="segmented" style="grid-template-columns:1fr 1fr; margin-bottom:14px;">
-        <button class="seg-btn active" data-rec-mode="manual" type="button">Eigenes Rezept</button>
-        <button class="seg-btn" data-rec-mode="cookidoo" type="button">🌿 Cookidoo Import</button>
+      <div class="segmented" style="grid-template-columns:repeat(3, 1fr); margin-bottom:14px;">
+        <button class="seg-btn active" data-rec-mode="manual" type="button">Eigenes</button>
+        <button class="seg-btn" data-rec-mode="cookidoo" type="button">🌿 Cookidoo</button>
+        <button class="seg-btn" data-rec-mode="instagram" type="button">📸 Instagram</button>
       </div>
 
       <form id="recipeForm">
@@ -2292,6 +2324,24 @@
             <label for="recCookidooUrl" style="color:#065F46;">Cookidoo Rezept-Link</label>
             <input id="recCookidooUrl" class="input input-sm" type="url" placeholder="https://cookidoo.at/recipes/recipe/de-AT/r..." />
           </div>
+        </div>
+
+        <!-- Instagram Import Helper Box (Smart-Parser) -->
+        <div id="instagramHelperBox" class="bento-card ig-helper-box hidden">
+          <div style="font-size:13px; font-weight:800; color:#9D174D; margin-bottom:6px;">📸 Instagram Smart-Import</div>
+          <div style="font-size:12px; color:#831843; line-height:1.45; margin-bottom:10px;">
+            Füge den Instagram-Link (zum späteren Wiederfinden) und die Beitragsbeschreibung ein. Hashtags &amp; Emojis werden entfernt und Zutaten + Schritte automatisch sortiert.
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <label for="recInstagramUrl" style="color:#9D174D;">Instagram Reel- / Beitrags-Link</label>
+            <input id="recInstagramUrl" class="input input-sm" type="url" placeholder="https://www.instagram.com/reel/..." />
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <label for="recInstagramRaw" style="color:#9D174D;">Beitragsbeschreibung einfügen</label>
+            <textarea id="recInstagramRaw" class="input input-sm" rows="4" placeholder="Kompletten Instagram-Text hier einfügen (inkl. Zutaten, Zubereitung, Hashtags)…"></textarea>
+          </div>
+          <button id="btnParseInstagram" class="btn btn-ig btn-sm btn-block" type="button">✨ Text automatisch aufteilen &amp; übernehmen</button>
+          <div id="igParseStatus" class="ig-parse-status hidden"></div>
         </div>
 
         <div class="field">
@@ -2344,9 +2394,15 @@
 
       <div id="detailRecBadges" class="recipe-badges" style="margin-top:0; margin-bottom:14px;"></div>
 
-      <div id="detailCookidooWrap" class="hidden" style="margin-bottom:14px;">
+      <div id="detailCookidooWrap" class="hidden" style="margin-bottom:10px;">
         <a id="detailCookidooLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block" style="text-decoration:none; background:#047857;">
           🌿 In Cookidoo-App öffnen ↗
+        </a>
+      </div>
+
+      <div id="detailInstagramWrap" class="hidden" style="margin-bottom:14px;">
+        <a id="detailInstagramLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ig btn-block" style="text-decoration:none;">
+          📸 Auf Instagram ansehen ↗
         </a>
       </div>
 
@@ -3949,13 +4005,166 @@
     // 10. TAB 4: REZEPTE (THERMOMIX / COOKIDOO)
     // =========================================================================
     function parseIngredientLine(line) {
-      const clean = line.replace(/^[-•*]\s*/, "").trim();
+      const clean = line
+        .replace(/^[\s•*▪▸►▹✓✔✅👉🔸🔹🌱🍅🧄🧅🧀🥩🥬🍋🌶️🥑✨-]+/, "")
+        .replace(/\s+/g, " ")
+        .trim();
       if (!clean) return null;
-      // Match leading quantity + unit (e.g. "300 g", "2 EL", "1/2 TL", "2x", "1 Dose")
-      const m = clean.match(/^(\d+(?:[.,/]\d+)?\s*(?:g|kg|mg|ml|l|dl|cl|el|tl|stk\.?|stück|prise|prisen|bund|dose|dosen|pck\.?|packung|becher|scheibe|scheiben|zehe|zehen|x)?)\s+(.+)$/i);
+      // Match leading quantity + unit (e.g. "300 g", "1-2 EL", "½ TL", "2x", "1 Dose", "2 tbsp")
+      const m = clean.match(/^((?:ca\.?\s*)?(?:\d+(?:[.,/–-]\d+)?|[½¼¾⅓⅔])\s*(?:g|kg|mg|ml|l|dl|cl|el|tl|tbsp|tsp|cups?|oz|lb|stk\.?|stück|prise|prisen|bund|dose|dosen|pck\.?|pkg\.?|packung(?:en)?|becher|scheibe|scheiben|zehe|zehen|zweig|zweige|knolle|knollen|handvoll|spritzer|tasse|tassen|glas|gläser|x)?)\s+(.+)$/i);
       const qty = m ? m[1].trim() : "";
       const name = m ? m[2].trim() : clean;
       return { name, qty, category: detectHoferCategory(name) };
+    }
+
+    function stripEdgeEmojis(str) {
+      return (str || "")
+        .replace(/^[\s\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F\u200D•*▪▸►▹_~|=-]+/gu, "")
+        .replace(/[\s\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F\u200D_~|=]+$/gu, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function parseInstagramCaption(rawText) {
+      let text = String(rawText || "").replace(/\r\n?/g, "\n");
+
+      // 1. Extract Instagram URL if pasted into the text block
+      let foundUrl = "";
+      const urlMatch = text.match(/https?:\/\/(?:www\.)?(?:instagram\.com|instagr\.am)\/[^\s]+/i);
+      if (urlMatch) {
+        foundUrl = urlMatch[0].replace(/[),.;!?]+$/, "");
+        text = text.replace(urlMatch[0], " ");
+      }
+
+      // 2. Detect Thermomix mention anywhere in original text
+      const isThermomix = /\b(thermomix|mixtopf|varoma|linkslauf|tm[567]|sanftrührstufe|teigstufe)\b/i.test(text);
+
+      // 3. Extract Servings & Time before stripping lines
+      let servings = null;
+      const servMatch = text.match(/(?:für|for|ergibt|ca\.?)\s*(\d{1,2})(?:\s*[–-]\s*\d{1,2})?\s*(?:portion(?:en)?|person(?:en)?|pers\.?|servings?)/i)
+        || text.match(/(\d{1,2})\s*(?:portion(?:en)?|servings?)\b/i);
+      if (servMatch) servings = Number(servMatch[1]);
+
+      let time = null;
+      const timeMinMatch = text.match(/(?:zeit|dauer|fertig in|bereit in|in nur|in|ca\.?|ready in|prep(?:\s*time)?|total(?:\s*time)?)\s*:?\s*(\d{1,3})\s*(?:min\.?|minuten|mins?)\b/i);
+      const timeHrMatch = text.match(/(?:zeit|dauer|fertig in|in|ca\.?)\s*:?\s*(\d)\s*(?:std\.?|stunden?|hours?|hrs?)\b/i);
+      if (timeMinMatch) time = Number(timeMinMatch[1]);
+      else if (timeHrMatch) time = Number(timeHrMatch[1]) * 60;
+
+      // 4. Clean lines: drop pure hashtag blocks, trailing hashtags, and typical social CTAs
+      const ctaRegex = /^(?:speicher(?:e|t)?\s+(?:dir|euch)|save\s+this|folge\s+(?:mir|uns|@)|follow\s+(?:me|us|@)|link\s+in\s+(?:der\s+)?bio|markiere\s+|kommentiere\s+|rezept\s+speichern|schreib\s+mir|guten\s+appetit|lass(?:t)?\s+es\s+(?:dir|euch)\s+schmecken|viel\s+spaß\s+beim\s+(?:nachkochen|nachmachen|ausprobieren)|werbung|anzeige|unbezahlte\s+werbung|enjoy!?)/i;
+
+      const rawLines = text.split("\n").map(line => {
+        let l = line.trim();
+        // Remove trailing hashtag clusters at the end of a line
+        l = l.replace(/(?:\s+#[\wÄÖÜäöüß-]+)+\s*$/g, "").trim();
+        // Remove standalone @mentions if whole line is just a mention/credit
+        if (/^@[\w._]+$/.test(l)) return "";
+        // Remove lines made up purely of hashtags or divider symbols
+        if (/^(?:#[\wÄÖÜäöüß-]+\s*)+$/.test(l)) return "";
+        if (/^[._=*~•·\s-]+$/.test(l)) return "";
+        return l;
+      }).filter(Boolean);
+
+      // Regexes for section headers
+      const ingHeaderRe = /^(?:zutaten(?:liste)?|du\s+brauchst|ihr\s+braucht|was\s+du\s+brauchst|einkaufsliste|ingredients|what\s+you\s+need)(?:\s*\([^)]*\))?(?:\s+für\b[^:]*)?\s*:?\s*$/i;
+      const ingInlineHeaderRe = /^(?:zutaten|ingredients)\s*:\s*(.+)$/i;
+      const ingSubHeaderRe = /^(?:für\s+(?:den|die|das)\s+[\wÄÖÜäöüß\s-]{2,28}|for\s+the\s+[\w\s-]{2,25}|topping|soße|sauce|dressing|teig|füllung)\s*:?\s*$/i;
+      const stepHeaderRe = /^(?:zubereitung|anleitung|so\s+geht'?s|so\s+wird'?s\s+gemacht|schritte|vorgangsweise|steps|instructions|directions|method|how\s+to(?:\s+make)?|preparation)\s*:?\s*$/i;
+      const stepInlineHeaderRe = /^(?:zubereitung|anleitung|instructions|directions|method)\s*:\s*(.+)$/i;
+
+      let title = "";
+      let mode = "intro"; // "intro" | "ing" | "steps"
+      const ingredients = [];
+      const steps = [];
+      const unclassified = [];
+
+      function cleanStepLine(s) {
+        return stripEdgeEmojis(s)
+          .replace(/^(?:schritt|step)\s*\d+\s*[:.)\-]\s*/i, "")
+          .replace(/^\d+\s*[.):\-]\s+/, "")
+          .trim();
+      }
+
+      function cleanIngLine(s) {
+        return stripEdgeEmojis(s)
+          .replace(/^[•*▪▸►▹-]+\s*/, "")
+          .trim();
+      }
+
+      for (const rawLine of rawLines) {
+        const plain = stripEdgeEmojis(rawLine);
+        if (!plain) continue;
+        if (ctaRegex.test(plain)) continue;
+
+        // Check section headers
+        if (ingHeaderRe.test(plain)) {
+          mode = "ing";
+          continue;
+        }
+        const ingInline = plain.match(ingInlineHeaderRe);
+        if (ingInline) {
+          mode = "ing";
+          ingInline[1].split(/[,;]/).map(cleanIngLine).filter(Boolean).forEach(x => ingredients.push(x));
+          continue;
+        }
+        if (stepHeaderRe.test(plain)) {
+          mode = "steps";
+          continue;
+        }
+        const stepInline = plain.match(stepInlineHeaderRe);
+        if (stepInline) {
+          mode = "steps";
+          const st = cleanStepLine(stepInline[1]);
+          if (st) steps.push(st);
+          continue;
+        }
+        if (ingSubHeaderRe.test(plain)) {
+          if (mode === "intro" || mode === "ing") {
+            mode = "ing";
+            continue;
+          }
+        }
+
+        if (mode === "intro") {
+          if (!title && plain.length >= 3 && !/^\d+\s*(?:g|kg|ml|l|el|tl|stk)/i.test(plain)) {
+            title = plain.replace(/\s*[!]+$/, "").slice(0, 85);
+          } else {
+            unclassified.push(rawLine);
+          }
+        } else if (mode === "ing") {
+          // If a long numbered sentence appears while in ingredients, switch to steps automatically
+          if (/^\d+\s*[.)]\s+/.test(plain) && plain.length > 48) {
+            mode = "steps";
+            const st = cleanStepLine(rawLine);
+            if (st) steps.push(st);
+          } else {
+            const cleaned = cleanIngLine(rawLine);
+            if (cleaned) ingredients.push(cleaned);
+          }
+        } else if (mode === "steps") {
+          const st = cleanStepLine(rawLine);
+          if (st) steps.push(st);
+        }
+      }
+
+      // Fallback heuristic if caption had NO explicit "Zutaten"/"Zubereitung" headings
+      if (!ingredients.length && !steps.length && unclassified.length) {
+        const cookVerbRe = /\b(kochen|braten|backen|anbraten|dünsten|mischen|verrühren|unterrühren|schneiden|hacken|würfeln|geben|ablöschen|köcheln|servieren|vorheizen|mixen|zerkleinern|pürieren|bake|cook|roast|boil|simmer|stir|mix|chop|serve|preheat)\b/i;
+        const qtyStartRe = /^(?:ca\.?\s*)?(?:\d+(?:[.,/–-]\d+)?|[½¼¾⅓⅔])\s*(?:g|kg|mg|ml|l|dl|cl|el|tl|tbsp|tsp|cups?|stk\.?|stück|prise|bund|dose|pck\.?|packung|becher|scheibe|zehe|x)?\b/i;
+        for (const rawLine of unclassified) {
+          const plain = stripEdgeEmojis(rawLine);
+          if (!plain || ctaRegex.test(plain)) continue;
+          const isNumberedStep = /^\d+\s*[.)]\s+/.test(plain) && !qtyStartRe.test(plain);
+          if (!isNumberedStep && (qtyStartRe.test(plain) || (/^[-•*]/.test(rawLine) && plain.length <= 55 && !cookVerbRe.test(plain)))) {
+            ingredients.push(cleanIngLine(rawLine));
+          } else if (plain.length > 22 || cookVerbRe.test(plain) || isNumberedStep) {
+            steps.push(cleanStepLine(rawLine));
+          }
+        }
+      }
+
+      return { title, time, servings, isThermomix, foundUrl, ingredients, steps };
     }
 
     function highlightTmSteps(stepText) {
@@ -3986,6 +4195,7 @@
       const q = state.recipeSearch.toLowerCase();
       const filtered = state.recipes.filter(r => {
         if (state.recipeFilter === "tm" && !r.isThermomix) return false;
+        if (state.recipeFilter === "ig" && !r.instagramUrl) return false;
         if (state.recipeFilter === "fav" && !r.favorite) return false;
         if (q) {
           const hay = (r.title + " " + (r.ingredients || []).map(i => i.name).join(" ")).toLowerCase();
@@ -4000,7 +4210,7 @@
           <div class="bento-card empty-state">
             <div class="emoji">🌿</div>
             <h3>Noch keine Rezepte</h3>
-            <p>Speichere eure Lieblingsgerichte oder importiere direkt aus der Cookidoo-App.</p>
+            <p>Speichere eure Lieblingsgerichte oder importiere direkt aus Cookidoo &amp; Instagram.</p>
             <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
               <button id="btnSeedRecipes" class="btn btn-soft btn-sm" type="button">✨ 2 Beispiel-Rezepte laden</button>
               <button id="btnEmptyAddRec" class="btn btn-primary btn-sm" type="button">＋ Neues Rezept</button>
@@ -4025,6 +4235,7 @@
             ${r.servings ? `<span class="badge">👥 ${escapeHtml(r.servings)} Port.</span>` : ""}
             <span class="badge">🥕 ${(r.ingredients || []).length} Zutaten</span>
             ${r.cookidooUrl ? `<span class="badge badge-tm">Cookidoo ↗</span>` : ""}
+            ${r.instagramUrl ? `<span class="badge badge-ig">📸 Instagram ↗</span>` : ""}
           </div>
         </div>`).join("");
     }
@@ -4090,8 +4301,12 @@
       btn.addEventListener("click", () => {
         state.recipeFilter = btn.dataset.recipeFilter;
         document.querySelectorAll("[data-recipe-filter]").forEach(b => {
-          b.classList.remove("active", "tm-active");
-          if (b === btn) b.classList.add(state.recipeFilter === "tm" ? "tm-active" : "active");
+          b.classList.remove("active", "tm-active", "ig-active");
+          if (b === btn) {
+            if (state.recipeFilter === "tm") b.classList.add("tm-active");
+            else if (state.recipeFilter === "ig") b.classList.add("ig-active");
+            else b.classList.add("active");
+          }
         });
         renderRecipes();
       });
@@ -4116,16 +4331,54 @@
       if (card) openRecipeDetail(card.dataset.recOpen, true);
     });
 
-    // Recipe Form Sheet (Manual & Cookidoo Import Tabs)
+    // Recipe Form Sheet (Manual, Cookidoo & Instagram Import Tabs)
     function setRecipeFormMode(mode) {
       document.querySelectorAll("[data-rec-mode]").forEach(b => b.classList.toggle("active", b.dataset.recMode === mode));
       const isCookidoo = mode === "cookidoo";
+      const isInstagram = mode === "instagram";
       document.getElementById("cookidooHelperBox").classList.toggle("hidden", !isCookidoo);
+      document.getElementById("instagramHelperBox").classList.toggle("hidden", !isInstagram);
       if (isCookidoo) document.getElementById("recIsTm").checked = true;
     }
 
     document.querySelectorAll("[data-rec-mode]").forEach(btn => {
       btn.addEventListener("click", () => setRecipeFormMode(btn.dataset.recMode));
+    });
+
+    document.getElementById("btnParseInstagram").addEventListener("click", () => {
+      const raw = document.getElementById("recInstagramRaw").value.trim();
+      const statusEl = document.getElementById("igParseStatus");
+      if (!raw) {
+        showToast("Bitte zuerst die Instagram-Beschreibung einfügen.");
+        return;
+      }
+      const parsed = parseInstagramCaption(raw);
+      if (parsed.foundUrl && !document.getElementById("recInstagramUrl").value.trim()) {
+        document.getElementById("recInstagramUrl").value = parsed.foundUrl;
+      }
+      if (parsed.title) document.getElementById("recTitle").value = parsed.title;
+      if (parsed.time) document.getElementById("recTime").value = parsed.time;
+      if (parsed.servings) document.getElementById("recServings").value = parsed.servings;
+      if (parsed.isThermomix) document.getElementById("recIsTm").checked = true;
+      if (parsed.ingredients.length) {
+        document.getElementById("recIngredients").value = parsed.ingredients.join("\n");
+      }
+      if (parsed.steps.length) {
+        document.getElementById("recSteps").value = parsed.steps.join("\n");
+      }
+
+      const parts = [];
+      if (parsed.title) parts.push("Titel");
+      if (parsed.ingredients.length) parts.push(`${parsed.ingredients.length} Zutaten`);
+      if (parsed.steps.length) parts.push(`${parsed.steps.length} Schritte`);
+      if (parsed.time) parts.push(`${parsed.time} Min.`);
+      if (parsed.servings) parts.push(`${parsed.servings} Port.`);
+
+      statusEl.textContent = parts.length
+        ? `✓ Erkannt: ${parts.join(" · ")} — unten kurz prüfen & speichern.`
+        : "Konnte keine klaren Abschnitte erkennen – Text bitte manuell unten aufteilen.";
+      statusEl.classList.remove("hidden");
+      showToast("Instagram-Rezept übernommen ✨");
     });
 
     function openRecipeFormSheet(rec = null) {
@@ -4136,10 +4389,14 @@
       document.getElementById("recServings").value = rec?.servings || 4;
       document.getElementById("recIsTm").checked = Boolean(rec?.isThermomix);
       document.getElementById("recCookidooUrl").value = rec?.cookidooUrl || "";
+      document.getElementById("recInstagramUrl").value = rec?.instagramUrl || "";
+      document.getElementById("recInstagramRaw").value = "";
+      document.getElementById("igParseStatus").classList.add("hidden");
       document.getElementById("recIngredients").value = (rec?.ingredients || [])
         .map(i => (i.qty ? `${i.qty} ${i.name}` : i.name)).join("\n");
       document.getElementById("recSteps").value = (rec?.steps || []).join("\n");
-      setRecipeFormMode(rec?.cookidooUrl ? "cookidoo" : "manual");
+      const mode = rec?.instagramUrl ? "instagram" : rec?.cookidooUrl ? "cookidoo" : "manual";
+      setRecipeFormMode(mode);
       openSheet("sheetRecipeForm");
     }
 
@@ -4160,6 +4417,7 @@
         servings: Number(document.getElementById("recServings").value) || 4,
         isThermomix: document.getElementById("recIsTm").checked,
         cookidooUrl: document.getElementById("recCookidooUrl").value.trim(),
+        instagramUrl: document.getElementById("recInstagramUrl").value.trim(),
         ingredients,
         steps
       };
@@ -4196,6 +4454,14 @@
         document.getElementById("detailCookidooLink").href = rec.cookidooUrl;
       } else {
         cookWrap.classList.add("hidden");
+      }
+
+      const igWrap = document.getElementById("detailInstagramWrap");
+      if (rec.instagramUrl) {
+        igWrap.classList.remove("hidden");
+        document.getElementById("detailInstagramLink").href = rec.instagramUrl;
+      } else {
+        igWrap.classList.add("hidden");
       }
 
       const ingList = document.getElementById("detailIngList");

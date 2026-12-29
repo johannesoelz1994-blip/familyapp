@@ -712,36 +712,148 @@
       flex: 1;
     }
 
+    .month-card {
+      padding: 10px 0 0 !important;
+      overflow: hidden;
+    }
+
     .month-grid-head, .month-grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0;
       text-align: center;
     }
 
-    .month-grid-head div {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text-light);
+    .month-grid-head {
       padding-bottom: 6px;
     }
 
-    .month-cell {
-      aspect-ratio: 1 / 1;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-size: 13.5px;
+    .month-grid-head div {
+      font-size: 11px;
       font-weight: 700;
-      position: relative;
-      transition: background 0.12s ease;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
 
-    .month-cell.other-month { color: #CBD5E1; font-weight: 500; }
-    .month-cell.today { background: var(--emerald-soft); color: var(--emerald-dark); }
-    .month-cell.selected { background: #0F172A; color: #fff; }
+    .month-cell {
+      min-height: 84px;
+      min-width: 0;
+      padding: 4px 2px 3px;
+      border-top: 1px solid #EEF2F6;
+      border-right: 1px solid #EEF2F6;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      position: relative;
+      background: var(--surface);
+      overflow: hidden;
+      transition: background 0.12s ease;
+      text-align: left;
+    }
+
+    .month-cell:nth-child(7n) {
+      border-right: none;
+    }
+
+    @media (min-width: 520px) {
+      .month-cell {
+        min-height: 104px;
+        padding: 5px 4px 4px;
+      }
+    }
+
+    .month-cell.other-month {
+      background: #FAFBFC;
+    }
+
+    .month-cell.selected {
+      background: #F1F5F9;
+      box-shadow: inset 0 0 0 1.5px #0F172A;
+      z-index: 1;
+    }
+
+    .month-day-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      margin: 0 auto 3px;
+      border-radius: 50%;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .month-cell.other-month .month-day-num {
+      color: #CBD5E1;
+      font-weight: 600;
+    }
+
+    .month-cell.today .month-day-num {
+      background: var(--emerald);
+      color: #FFFFFF;
+      font-weight: 800;
+    }
+
+    .month-cell.selected:not(.today) .month-day-num {
+      background: #0F172A;
+      color: #FFFFFF;
+      font-weight: 800;
+    }
+
+    .month-events {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .month-ev-pill {
+      display: block;
+      width: 100%;
+      padding: 1.5px 3px;
+      border-radius: 4px;
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #FFFFFF;
+      background: #059669;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.01em;
+    }
+
+    .month-ev-pill.google {
+      background: #2563EB;
+    }
+
+    .month-cell.other-month .month-ev-pill {
+      opacity: 0.52;
+    }
+
+    .month-ev-more {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      padding: 0 2px;
+      line-height: 1.15;
+    }
+
+    @media (min-width: 420px) {
+      .month-ev-pill {
+        font-size: 10.5px;
+        padding: 2px 4px;
+      }
+      .month-ev-more {
+        font-size: 10px;
+      }
+    }
 
     .dot-row {
       display: flex;
@@ -1989,7 +2101,12 @@
       recipes: [],
       notes: [],
       localEvents: [],
-      googleEvents: [],
+      googleEvents: (() => {
+        try {
+          const cached = JSON.parse(localStorage.getItem("uz_gcal_cached_events") || "[]");
+          return Array.isArray(cached) ? cached : [];
+        } catch (_) { return []; }
+      })(),
       mealPlanWeeks: {}, // weekKey -> { Mo: {lunch, dinner, lunchRecipeId, dinnerRecipeId}, ... }
       recipeFilter: "all",
       recipeSearch: "",
@@ -2650,6 +2767,7 @@
               notes: ev.description || ""
             };
           });
+        try { localStorage.setItem("uz_gcal_cached_events", JSON.stringify(state.googleEvents)); } catch (_) {}
         state.gcal.lastSync = new Date();
         renderCalendar();
         if (!silentToast) showToast("Google Kalender synchronisiert ✓");
@@ -2711,6 +2829,7 @@
       state.gcal.connectedBefore = false;
       state.googleEvents = [];
       localStorage.removeItem("uz_gcal_connected");
+      localStorage.removeItem("uz_gcal_cached_events");
       updateGcalBars();
       renderCalendar();
       showToast("Google Kalender getrennt");
@@ -2832,17 +2951,19 @@
         return;
       }
 
-      // MONTH VIEW
+      // MONTH VIEW (Google Calendar Widget Style: Titel direkt im Tag sichtbar)
       const year = cur.getFullYear();
       const month = cur.getMonth();
       label.textContent = cur.toLocaleDateString("de-AT", { month: "long", year: "numeric" });
 
       const firstDay = new Date(year, month, 1);
       const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
       const startDate = new Date(year, month, 1 - startOffset);
 
       let cellsHtml = "";
-      for (let i = 0; i < 42; i++) {
+      for (let i = 0; i < totalCells; i++) {
         const d = new Date(startDate);
         d.setDate(startDate.getDate() + i);
         const ymd = toYMD(d);
@@ -2850,12 +2971,19 @@
         const isToday = ymd === todayYMD;
         const isSel = ymd === state.calSelectedDate;
         const evs = getEventsForDate(ymd);
-        const dots = evs.slice(0, 3).map(ev => `<span class="ev-dot ${ev.source === "local" ? "local" : ""}"></span>`).join("");
+        const maxVisible = 3;
+        const visiblePills = evs.slice(0, maxVisible).map(ev => {
+          const cls = ev.source === "google" ? "month-ev-pill google" : "month-ev-pill";
+          return `<span class="${cls}" title="${escapeHtml(ev.title)}">${escapeHtml(ev.title)}</span>`;
+        }).join("");
+        const moreHtml = evs.length > maxVisible
+          ? `<span class="month-ev-more">+${evs.length - maxVisible}</span>`
+          : "";
 
         cellsHtml += `
           <button class="month-cell ${inMonth ? "" : "other-month"} ${isToday ? "today" : ""} ${isSel ? "selected" : ""}" data-pick-date="${ymd}" type="button">
-            <span>${d.getDate()}</span>
-            <div class="dot-row">${dots}</div>
+            <span class="month-day-num">${d.getDate()}</span>
+            <div class="month-events">${visiblePills}${moreHtml}</div>
           </button>`;
       }
 
@@ -2863,7 +2991,7 @@
       const selEvs = getEventsForDate(state.calSelectedDate);
 
       container.innerHTML = `
-        <div class="bento-card" style="padding:14px 10px;">
+        <div class="bento-card month-card">
           <div class="month-grid-head">
             <div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div>
           </div>

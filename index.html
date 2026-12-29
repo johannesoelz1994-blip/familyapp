@@ -1173,17 +1173,388 @@
       pointer-events: none;
     }
 
+
+    /* ---------- TODAY DASHBOARD (STARTSEITE) ---------- */
+    .today-hero {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 58%, #064E3B 100%);
+      color: #FFFFFF;
+      border: none;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .today-hero::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.28), transparent 70%);
+      top: -55px;
+      right: -45px;
+      pointer-events: none;
+    }
+
+    .today-hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .today-greeting {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #6EE7B7;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .today-clock {
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .today-date {
+      font-size: 14px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.82);
+      margin-top: 4px;
+    }
+
+    .weather-box {
+      margin-top: 16px;
+      padding: 13px 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .weather-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .weather-ico {
+      font-size: 34px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .weather-temp {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .weather-desc {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.86);
+      margin-top: 2px;
+    }
+
+    .weather-right {
+      text-align: right;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.8);
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .weather-refresh {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .glance-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .glance-card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+      transition: transform 0.12s ease;
+    }
+
+    .glance-card:active { transform: scale(0.98); }
+    .glance-card.full { grid-column: 1 / -1; }
+
+    .glance-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .glance-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .glance-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ---------- COUNTDOWNS ---------- */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .countdown-card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .countdown-card:active { transform: scale(0.97); }
+    .countdown-card.past { opacity: 0.65; }
+
+    .cd-accent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--emerald);
+    }
+    .cd-accent.blue { background: var(--blue); }
+    .cd-accent.amber { background: var(--amber); }
+    .cd-accent.rose { background: var(--rose); }
+    .cd-accent.violet { background: var(--violet); }
+
+    .cd-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .cd-emoji {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .cd-days-badge {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 3px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .cd-days-badge.blue { background: var(--blue-soft); color: #1D4ED8; }
+    .cd-days-badge.amber { background: var(--amber-soft); color: #B45309; }
+    .cd-days-badge.rose { background: var(--rose-soft); color: #BE123C; }
+    .cd-days-badge.violet { background: var(--violet-soft); color: #6D28D9; }
+    .cd-days-badge.past { background: #F1F5F9; color: var(--text-muted); }
+
+    .cd-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .cd-date {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .emoji-picker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .emoji-opt {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #F1F5F9;
+      font-size: 19px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid transparent;
+    }
+
+    .emoji-opt.selected {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+    }
+
+    /* ---------- TO-DO LISTEN ---------- */
+    .todo-card {
+      padding: 15px 16px;
+      margin-bottom: 14px;
+    }
+
+    .todo-list-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 6px 0 10px;
+      flex-wrap: wrap;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 2px;
+      border-top: 1px solid #F1F5F9;
+    }
+
+    .todo-item:first-of-type { border-top: none; }
+
+    .todo-item.done .todo-title {
+      text-decoration: line-through;
+      color: var(--text-light);
+    }
+
+    .todo-check {
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      border: 2px solid #CBD5E1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      transition: all 0.15s ease;
+    }
+
+    .todo-item.done .todo-check {
+      background: var(--emerald);
+      border-color: var(--emerald);
+    }
+
+    .todo-body {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .todo-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .todo-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .todo-tag {
+      background: #F1F5F9;
+      color: var(--text-muted);
+      padding: 1.5px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .todo-tag.overdue {
+      background: var(--rose-soft);
+      color: #BE123C;
+    }
+
+    .todo-tag.today-due {
+      background: var(--amber-soft);
+      color: #B45309;
+    }
+
     .nav-dock {
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
       background: rgba(15, 23, 42, 0.92);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border-radius: 26px;
-      padding: 7px;
+      padding: 6px;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 2px;
       box-shadow: 0 16px 36px rgba(15, 23, 42, 0.28);
       pointer-events: auto;
     }
@@ -1193,16 +1564,22 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      padding: 8px 4px;
-      border-radius: 20px;
+      gap: 2px;
+      padding: 7px 2px;
+      border-radius: 19px;
       color: #94A3B8;
-      font-size: 10.5px;
+      font-size: 9.5px;
       font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
       transition: all 0.16s ease;
     }
 
-    .nav-item .nav-ico { font-size: 19px; line-height: 1; }
+    @media (min-width: 400px) {
+      .nav-item { font-size: 10px; }
+    }
+
+    .nav-item .nav-ico { font-size: 18px; line-height: 1; }
 
     .nav-item.active {
       background: #FFFFFF;
@@ -1479,8 +1856,68 @@
     </header>
 
     <main class="app-main">
+      <!-- ==================== TAB 0: HEUTE DASHBOARD (STARTSEITE) ==================== -->
+      <section id="tab-today" class="tab-view active">
+        <!-- Hero: Uhrzeit, Datum & Aktuelles Wetter in Gaißau -->
+        <div class="bento-card today-hero">
+          <div class="today-hero-top">
+            <div>
+              <div id="todayGreeting" class="today-greeting">Guten Tag</div>
+              <div id="todayClock" class="today-clock">--:--</div>
+              <div id="todayDateLabel" class="today-date">Wird geladen…</div>
+            </div>
+            <button id="btnRefreshWeather" class="weather-refresh" type="button" title="Wetter aktualisieren">🔄</button>
+          </div>
+
+          <div class="weather-box">
+            <div class="weather-left">
+              <div id="weatherIcon" class="weather-ico">⛅</div>
+              <div>
+                <div style="display:flex; align-items:baseline; gap:7px;">
+                  <span id="weatherTemp" class="weather-temp">--°</span>
+                  <span style="font-size:12px; font-weight:700; opacity:0.85;">Gaißau</span>
+                </div>
+                <div id="weatherDesc" class="weather-desc">Wetter wird geladen…</div>
+              </div>
+            </div>
+            <div id="weatherMeta" class="weather-right">
+              <div>↑ --° · ↓ --°</div>
+              <div>💧 --% · 💨 -- km/h</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Heute auf einen Blick (Termine, Essen, Einkauf) -->
+        <div id="todayGlanceGrid" class="glance-grid"></div>
+
+        <!-- Countdowns -->
+        <div class="section-title-row">
+          <h3 class="section-title">⏳ Countdowns</h3>
+          <button id="btnAddCountdown" class="btn btn-primary btn-sm" type="button">＋ Countdown</button>
+        </div>
+        <div id="countdownsContainer"></div>
+
+        <!-- To-Do Listen -->
+        <div class="section-title-row">
+          <h3 class="section-title">✅ To-Do Listen</h3>
+          <button id="btnAddTodoList" class="btn btn-soft btn-sm" type="button">＋ Neue Liste</button>
+        </div>
+
+        <div id="todoListChips" class="filter-row"></div>
+
+        <div class="bento-card todo-card">
+          <form id="todoQuickForm" class="quick-add-row" style="margin-bottom:8px;">
+            <input id="todoQuickInput" class="input input-sm" type="text" placeholder="Neue Aufgabe hinzufügen…" autocomplete="off" required />
+            <button class="btn btn-primary btn-sm" type="submit" style="padding:0 15px; flex-shrink:0;">＋</button>
+          </form>
+
+          <div id="todoActiveBar" class="todo-list-bar hidden"></div>
+          <div id="todosContainer"></div>
+        </div>
+      </section>
+
       <!-- ==================== TAB 1: EINKAUFSLISTE ==================== -->
-      <section id="tab-shopping" class="tab-view active">
+      <section id="tab-shopping" class="tab-view">
         <!-- Progress Overview Bento Card -->
         <div id="shopProgressCard" class="bento-card progress-hero">
           <div class="progress-top">
@@ -1623,7 +2060,11 @@
     <!-- Floating Navigation Dock -->
     <nav class="nav-dock-wrap" aria-label="Hauptnavigation">
       <div class="nav-dock">
-        <button class="nav-item active" data-tab="shopping" type="button">
+        <button class="nav-item active" data-tab="today" type="button">
+          <span class="nav-ico">🏠</span>
+          <span>Heute</span>
+        </button>
+        <button class="nav-item" data-tab="shopping" type="button">
           <span class="nav-ico">🛒</span>
           <span>Einkauf</span>
         </button>
@@ -1929,6 +2370,142 @@
     </div>
   </div>
 
+
+  <!-- ==================== BOTTOM SHEET: ADD / EDIT COUNTDOWN ==================== -->
+  <div id="sheetCountdown" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="cdSheetTitle">Neuer Countdown</h2>
+        <button class="icon-btn" data-close-sheet type="button">✕</button>
+      </div>
+      <form id="countdownForm">
+        <input type="hidden" id="cdEditId" />
+
+        <div class="field">
+          <label for="cdTitleInput">Anlass / Titel</label>
+          <input id="cdTitleInput" class="input" type="text" placeholder="z. B. Sommerurlaub, Geburtstag…" required />
+        </div>
+
+        <div class="field">
+          <label for="cdDateInput">Zieldatum</label>
+          <input id="cdDateInput" class="input" type="date" required />
+        </div>
+
+        <div class="field">
+          <label>Symbol</label>
+          <div class="emoji-picker-row" id="cdEmojiPicker">
+            <button type="button" class="emoji-opt selected" data-emoji="✈️">✈️</button>
+            <button type="button" class="emoji-opt" data-emoji="🎂">🎂</button>
+            <button type="button" class="emoji-opt" data-emoji="🏖️">🏖️</button>
+            <button type="button" class="emoji-opt" data-emoji="🏔️">🏔️</button>
+            <button type="button" class="emoji-opt" data-emoji="🎄">🎄</button>
+            <button type="button" class="emoji-opt" data-emoji="🎉">🎉</button>
+            <button type="button" class="emoji-opt" data-emoji="💍">💍</button>
+            <button type="button" class="emoji-opt" data-emoji="🏫">🏫</button>
+            <button type="button" class="emoji-opt" data-emoji="🚗">🚗</button>
+            <button type="button" class="emoji-opt" data-emoji="🎁">🎁</button>
+            <button type="button" class="emoji-opt" data-emoji="⭐">⭐</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Farbe</label>
+          <div class="color-dots" id="cdColorPicker">
+            <button type="button" class="color-dot selected" data-color="emerald" style="background:#10B981;"></button>
+            <button type="button" class="color-dot" data-color="blue" style="background:#3B82F6;"></button>
+            <button type="button" class="color-dot" data-color="amber" style="background:#F59E0B;"></button>
+            <button type="button" class="color-dot" data-color="rose" style="background:#F43F5E;"></button>
+            <button type="button" class="color-dot" data-color="violet" style="background:#8B5CF6;"></button>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button id="btnDeleteCountdown" class="btn btn-danger-soft hidden" type="button">Löschen</button>
+          <button class="btn btn-primary btn-block" type="submit">Speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM SHEET: ADD / EDIT TO-DO LIST ==================== -->
+  <div id="sheetTodoList" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="todoListSheetTitle">Neue To-Do Liste</h2>
+        <button class="icon-btn" data-close-sheet type="button">✕</button>
+      </div>
+      <form id="todoListForm">
+        <input type="hidden" id="todoListEditId" />
+
+        <div class="field">
+          <label for="todoListNameInput">Listenname</label>
+          <input id="todoListNameInput" class="input" type="text" placeholder="z. B. Haushalt, Packliste Urlaub, Baumarkt…" required />
+        </div>
+
+        <div class="field">
+          <label>Symbol</label>
+          <div class="emoji-picker-row" id="todoListEmojiPicker">
+            <button type="button" class="emoji-opt selected" data-emoji="📋">📋</button>
+            <button type="button" class="emoji-opt" data-emoji="🏠">🏠</button>
+            <button type="button" class="emoji-opt" data-emoji="🧳">🧳</button>
+            <button type="button" class="emoji-opt" data-emoji="🛠️">🛠️</button>
+            <button type="button" class="emoji-opt" data-emoji="👶">👶</button>
+            <button type="button" class="emoji-opt" data-emoji="🚗">🚗</button>
+            <button type="button" class="emoji-opt" data-emoji="🌿">🌿</button>
+            <button type="button" class="emoji-opt" data-emoji="🎁">🎁</button>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button id="btnDeleteTodoList" class="btn btn-danger-soft hidden" type="button">Liste löschen</button>
+          <button class="btn btn-primary btn-block" type="submit">Speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM SHEET: EDIT TO-DO ITEM ==================== -->
+  <div id="sheetTodoEdit" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2>Aufgabe bearbeiten</h2>
+        <button class="icon-btn" data-close-sheet type="button">✕</button>
+      </div>
+      <form id="todoEditForm">
+        <input type="hidden" id="todoEditId" />
+
+        <div class="field">
+          <label for="todoEditTitle">Aufgabe</label>
+          <input id="todoEditTitle" class="input" type="text" required />
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="todoEditListSelect">Liste</label>
+            <select id="todoEditListSelect" class="input"></select>
+          </div>
+          <div class="field">
+            <label for="todoEditDue">Fällig am (optional)</label>
+            <input id="todoEditDue" class="input" type="date" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="todoEditAssignee">Zuständig / Hinweis (optional)</label>
+          <input id="todoEditAssignee" class="input" type="text" placeholder="z. B. Johannes, Lisa…" />
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button id="btnDeleteTodoItem" class="btn btn-danger-soft" type="button">Löschen</button>
+          <button class="btn btn-primary btn-block" type="submit">Speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== BOTTOM SHEET: ADD / EDIT NOTE ==================== -->
   <div id="sheetNote" class="sheet-backdrop">
     <div class="sheet">
@@ -2096,11 +2673,18 @@
     // =========================================================================
     const state = {
       user: null,
-      activeTab: "shopping",
+      activeTab: "today",
       shopping: [],
       recipes: [],
       notes: [],
       localEvents: [],
+      countdowns: [],
+      todoLists: [],
+      todos: [],
+      activeTodoListId: "all",
+      weather: (() => {
+        try { return JSON.parse(localStorage.getItem("uz_weather_gaissau") || "null"); } catch (_) { return null; }
+      })(),
       googleEvents: (() => {
         try {
           const cached = JSON.parse(localStorage.getItem("uz_gcal_cached_events") || "[]");
@@ -2123,7 +2707,7 @@
         calendarId: localStorage.getItem("uz_gcal_cal_id") || "",
         calendarName: localStorage.getItem("uz_gcal_cal_name") || "",
         connectedBefore: localStorage.getItem("uz_gcal_connected") === "1",
-        autoSyncOpen: localStorage.getItem("uz_gcal_auto_open") !== "0",
+        autoSyncOpen: localStorage.getItem("uz_gcal_auto_open") === "1",
         autoSyncResume: localStorage.getItem("uz_gcal_auto_resume") !== "0",
         accessToken: null,
         tokenExpiresAt: 0,
@@ -2315,6 +2899,7 @@
         onSnapshot(collection(db, "shopping"), snap => {
           state.shopping = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           renderShopping();
+          renderTodayGlance();
         }, handleFirestoreError)
       );
 
@@ -2339,6 +2924,7 @@
           snap.docs.forEach(d => { map[d.id] = d.data(); });
           state.mealPlanWeeks = map;
           renderMealPlan();
+          renderTodayGlance();
         }, handleFirestoreError)
       );
 
@@ -2364,6 +2950,33 @@
             ...d.data()
           }));
           renderCalendar();
+          renderTodayGlance();
+        }, handleFirestoreError)
+      );
+
+      // 6. Countdowns
+      state.unsubscribers.push(
+        onSnapshot(collection(db, "countdowns"), snap => {
+          state.countdowns = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderCountdowns();
+        }, handleFirestoreError)
+      );
+
+      // 7. Custom To-Do Lists
+      state.unsubscribers.push(
+        onSnapshot(collection(db, "todoLists"), snap => {
+          state.todoLists = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+          renderTodos();
+        }, handleFirestoreError)
+      );
+
+      // 8. To-Do Items
+      state.unsubscribers.push(
+        onSnapshot(collection(db, "todos"), snap => {
+          state.todos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderTodos();
         }, handleFirestoreError)
       );
     }
@@ -2388,6 +3001,7 @@
         startFirestoreListeners();
         updateConnectivityUI();
         initGoogleCalendarUI();
+        initTodayDashboard();
 
         // Auto-Sync Google Calendar on App Open (silent attempt if connected before)
         if (state.gcal.connectedBefore && state.gcal.autoSyncOpen) {
@@ -2406,14 +3020,15 @@
     // =========================================================================
     // 6. NAVIGATION TABS
     // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".tab-view").forEach(v => v.classList.toggle("active", v.id === `tab-${tab}`));
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
     document.querySelectorAll(".nav-item").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const tab = btn.dataset.tab;
-        state.activeTab = tab;
-        document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b === btn));
-        document.querySelectorAll(".tab-view").forEach(v => v.classList.toggle("active", v.id === `tab-${tab}`));
-        window.scrollTo({ top: 0, behavior: "instant" });
-      });
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
     // =========================================================================
@@ -2770,6 +3385,7 @@
         try { localStorage.setItem("uz_gcal_cached_events", JSON.stringify(state.googleEvents)); } catch (_) {}
         state.gcal.lastSync = new Date();
         renderCalendar();
+        renderTodayGlance();
         if (!silentToast) showToast("Google Kalender synchronisiert ✓");
       } catch (err) {
         if (err.message === "TOKEN_EXPIRED") {
@@ -2793,8 +3409,6 @@
           lastResumeSyncTs = now;
           if (state.gcal.accessToken && now < state.gcal.tokenExpiresAt) {
             syncGoogleEvents(true);
-          } else {
-            requestGcalToken({ silent: true });
           }
         }
       }
@@ -3753,6 +4367,610 @@
         await deleteDoc(doc(db, "notes", editId));
         closeAllSheets();
         showToast("Notiz gelöscht");
+      } catch (err) {
+        showToast("Fehler: " + err.message);
+      }
+    });
+
+    // =========================================================================
+    // 12. TAB 0: HEUTE DASHBOARD (UHRZEIT, WETTER GAISSAU, COUNTDOWNS, TO-DOS)
+    // =========================================================================
+    let clockInterval = null;
+    let weatherRefreshInterval = null;
+
+    function updateTodayClock() {
+      const now = new Date();
+      const h = now.getHours();
+      const firstName = (state.user?.displayName || "").split(" ")[0];
+      let greeting = "Guten Tag";
+      if (h >= 5 && h < 11) greeting = "Guten Morgen";
+      else if (h >= 11 && h < 17) greeting = "Guten Tag";
+      else if (h >= 17 && h < 22) greeting = "Guten Abend";
+      else greeting = "Gute Nacht";
+
+      document.getElementById("todayGreeting").textContent = firstName ? `${greeting}, ${firstName}` : greeting;
+      document.getElementById("todayClock").textContent = now.toLocaleTimeString("de-AT", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      document.getElementById("todayDateLabel").textContent = now.toLocaleDateString("de-AT", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+    }
+
+    function decodeWmoWeather(code, isDay = 1) {
+      const c = Number(code);
+      if (c === 0) return { icon: isDay ? "☀️" : "🌙", text: isDay ? "Sonnig & klar" : "Klare Nacht" };
+      if (c === 1) return { icon: isDay ? "🌤️" : "🌙", text: "Überwiegend klar" };
+      if (c === 2) return { icon: isDay ? "⛅" : "☁️", text: "Teilweise bewölkt" };
+      if (c === 3) return { icon: "☁️", text: "Bedeckt" };
+      if (c === 45 || c === 48) return { icon: "🌫️", text: "Nebel" };
+      if ([51, 53, 55, 56, 57].includes(c)) return { icon: "🌦️", text: "Nieselregen" };
+      if ([61, 63, 65, 66, 67].includes(c)) return { icon: "🌧️", text: "Regen" };
+      if ([71, 73, 75, 77].includes(c)) return { icon: "❄️", text: "Schneefall" };
+      if ([80, 81, 82].includes(c)) return { icon: "🌦️", text: "Regenschauer" };
+      if ([85, 86].includes(c)) return { icon: "🌨️", text: "Schneeschauer" };
+      if ([95, 96, 99].includes(c)) return { icon: "⛈️", text: "Gewitter" };
+      return { icon: "⛅", text: "Wechselhaft" };
+    }
+
+    function renderWeatherUI(w) {
+      if (!w) return;
+      const decoded = decodeWmoWeather(w.code, w.isDay);
+      document.getElementById("weatherIcon").textContent = decoded.icon;
+      document.getElementById("weatherTemp").textContent = `${Math.round(w.temp)}°`;
+      document.getElementById("weatherDesc").textContent = `${decoded.text} · Gefühlt ${Math.round(w.apparent)}°`;
+      document.getElementById("weatherMeta").innerHTML = `
+        <div>↑ ${Math.round(w.max)}° · ↓ ${Math.round(w.min)}°</div>
+        <div>💧 ${w.rainProb ?? 0}% · 💨 ${Math.round(w.wind)} km/h</div>`;
+    }
+
+    async function fetchGaissauWeather(manual = false) {
+      const btn = document.getElementById("btnRefreshWeather");
+      if (manual) btn.classList.add("spin");
+      try {
+        // Gaißau, Vorarlberg (47.4657° N, 9.5984° E) – Open-Meteo (kostenlos, ohne API-Key)
+        const url = "https://api.open-meteo.com/v1/forecast?latitude=47.4657&longitude=9.5984&current=temperature_2m,apparent_temperature,is_day,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FVienna&forecast_days=1";
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const weather = {
+          temp: data.current.temperature_2m,
+          apparent: data.current.apparent_temperature,
+          isDay: data.current.is_day,
+          code: data.current.weather_code,
+          wind: data.current.wind_speed_10m,
+          max: data.daily.temperature_2m_max?.[0] ?? data.current.temperature_2m,
+          min: data.daily.temperature_2m_min?.[0] ?? data.current.temperature_2m,
+          rainProb: data.daily.precipitation_probability_max?.[0] ?? 0,
+          ts: Date.now()
+        };
+        state.weather = weather;
+        try { localStorage.setItem("uz_weather_gaissau", JSON.stringify(weather)); } catch (_) {}
+        renderWeatherUI(weather);
+        if (manual) showToast("Wetter in Gaißau aktualisiert ✓");
+      } catch (err) {
+        if (!state.weather) {
+          document.getElementById("weatherDesc").textContent = "Wetter offline nicht verfügbar";
+        } else if (manual) {
+          showToast("Wetter konnte gerade nicht geladen werden");
+        }
+      } finally {
+        btn.classList.remove("spin");
+      }
+    }
+
+    document.getElementById("btnRefreshWeather").addEventListener("click", () => fetchGaissauWeather(true));
+
+    function renderTodayGlance() {
+      const grid = document.getElementById("todayGlanceGrid");
+      if (!grid) return;
+
+      const now = new Date();
+      const todayYMD = toYMD(now);
+      const todayEvs = getEventsForDate(todayYMD);
+
+      // Today's meal plan
+      const weekKey = getISOWeekKey(now);
+      const dayKeys = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+      const todayMeal = state.mealPlanWeeks[weekKey]?.[dayKeys[now.getDay()]] || {};
+      const mealLines = [];
+      if (todayMeal.lunch) mealLines.push(`☀️ ${todayMeal.lunch}`);
+      if (todayMeal.dinner) mealLines.push(`🌙 ${todayMeal.dinner}`);
+
+      // Open shopping count
+      const openShop = state.shopping.filter(i => !i.checked).length;
+
+      // Today's events preview
+      let evPreview = "Keine Termine heute";
+      if (todayEvs.length === 1) {
+        const ev = todayEvs[0];
+        evPreview = `${ev.allDay ? "Ganztägig" : ev.startTime} · ${ev.title}`;
+      } else if (todayEvs.length > 1) {
+        const first = todayEvs[0];
+        evPreview = `${first.allDay ? "Ganztägig" : first.startTime} ${first.title} (+${todayEvs.length - 1})`;
+      }
+
+      grid.innerHTML = `
+        <button class="glance-card full" data-jump-tab="calendar" type="button">
+          <div class="glance-lbl">
+            <span>📅 Termine heute</span>
+            <span style="color:var(--blue);">${todayEvs.length} ›</span>
+          </div>
+          <div class="glance-val">${escapeHtml(evPreview)}</div>
+        </button>
+
+        <button class="glance-card" data-jump-tab="mealplan" type="button">
+          <div class="glance-lbl">
+            <span>🍽️ Essen</span>
+            <span>›</span>
+          </div>
+          <div class="glance-val">${mealLines.length ? escapeHtml(mealLines[0]) : "Noch offen"}</div>
+          ${mealLines[1] ? `<div class="glance-sub">${escapeHtml(mealLines[1])}</div>` : `<div class="glance-sub">${mealLines.length ? "Abend noch offen" : "Tippen zum Planen"}</div>`}
+        </button>
+
+        <button class="glance-card" data-jump-tab="shopping" type="button">
+          <div class="glance-lbl">
+            <span>🛒 Einkauf</span>
+            <span>›</span>
+          </div>
+          <div class="glance-val">${openShop === 0 ? "Alles erledigt ✓" : (openShop === 1 ? "1 Artikel offen" : `${openShop} Artikel offen`)}</div>
+          <div class="glance-sub">${state.shopping.length ? `${state.shopping.length - openShop}/${state.shopping.length} im Wagen` : "Hofer-Liste leer"}</div>
+        </button>`;
+    }
+
+    document.getElementById("todayGlanceGrid").addEventListener("click", e => {
+      const card = e.target.closest("[data-jump-tab]");
+      if (!card) return;
+      const tab = card.dataset.jumpTab;
+      if (tab === "calendar") {
+        const now = new Date();
+        state.calCursor = now;
+        state.calSelectedDate = toYMD(now);
+        renderCalendar();
+      }
+      switchTab(tab);
+    });
+
+    function initTodayDashboard() {
+      updateTodayClock();
+      clearInterval(clockInterval);
+      clockInterval = setInterval(updateTodayClock, 15000);
+
+      if (state.weather) renderWeatherUI(state.weather);
+      // Fetch fresh weather if older than 15 minutes or missing
+      if (!state.weather || (Date.now() - (state.weather.ts || 0) > 15 * 60 * 1000)) {
+        fetchGaissauWeather(false);
+      }
+      clearInterval(weatherRefreshInterval);
+      weatherRefreshInterval = setInterval(() => fetchGaissauWeather(false), 20 * 60 * 1000);
+
+      renderTodayGlance();
+      renderCountdowns();
+      renderTodos();
+    }
+
+    // ---------- COUNTDOWNS ----------
+    let selectedCdEmoji = "✈️";
+    let selectedCdColor = "emerald";
+
+    function calcDaysDiff(targetYMD) {
+      const today = parseYMD(toYMD(new Date()));
+      const target = parseYMD(targetYMD);
+      return Math.round((target - today) / 86400000);
+    }
+
+    function renderCountdowns() {
+      const container = document.getElementById("countdownsContainer");
+      if (!container) return;
+
+      const sorted = [...state.countdowns].sort((a, b) => {
+        const da = calcDaysDiff(a.date);
+        const dbDiff = calcDaysDiff(b.date);
+        const aPast = da < 0;
+        const bPast = dbDiff < 0;
+        if (aPast !== bPast) return aPast ? 1 : -1;
+        return aPast ? dbDiff - da : da - dbDiff;
+      });
+
+      if (!sorted.length) {
+        container.innerHTML = `
+          <div class="bento-card" style="text-align:center; padding:18px; color:var(--text-muted); font-size:13.5px;">
+            Noch keine Countdowns – tippe oben auf <strong>＋ Countdown</strong> (z. B. Urlaub, Geburtstag, Ferien).
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = `<div class="countdown-grid">${sorted.map(cd => {
+        const diff = calcDaysDiff(cd.date);
+        const isPast = diff < 0;
+        let badgeTxt = "";
+        if (diff === 0) badgeTxt = "Heute! 🎉";
+        else if (diff === 1) badgeTxt = "Morgen!";
+        else if (diff > 1) badgeTxt = `in ${diff} Tagen`;
+        else badgeTxt = `vor ${Math.abs(diff)} T.`;
+
+        const dateFormatted = parseYMD(cd.date).toLocaleDateString("de-AT", {
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        });
+        const col = cd.color || "emerald";
+
+        return `
+          <button class="countdown-card ${isPast ? "past" : ""}" data-cd-id="${escapeHtml(cd.id)}" type="button">
+            <div class="cd-accent ${escapeHtml(col)}"></div>
+            <div class="cd-top">
+              <span class="cd-emoji">${escapeHtml(cd.emoji || "⏳")}</span>
+              <span class="cd-days-badge ${isPast ? "past" : escapeHtml(col)}">${escapeHtml(badgeTxt)}</span>
+            </div>
+            <div class="cd-title">${escapeHtml(cd.title)}</div>
+            <div class="cd-date">${escapeHtml(dateFormatted)}</div>
+          </button>`;
+      }).join("")}</div>`;
+    }
+
+    function openCountdownSheet(cd = null) {
+      document.getElementById("cdSheetTitle").textContent = cd ? "Countdown bearbeiten" : "Neuer Countdown";
+      document.getElementById("cdEditId").value = cd ? cd.id : "";
+      document.getElementById("cdTitleInput").value = cd?.title || "";
+      document.getElementById("cdDateInput").value = cd?.date || addDays(toYMD(new Date()), 14);
+      selectedCdEmoji = cd?.emoji || "✈️";
+      selectedCdColor = cd?.color || "emerald";
+
+      document.querySelectorAll("#cdEmojiPicker .emoji-opt").forEach(b => b.classList.toggle("selected", b.dataset.emoji === selectedCdEmoji));
+      document.querySelectorAll("#cdColorPicker .color-dot").forEach(b => b.classList.toggle("selected", b.dataset.color === selectedCdColor));
+      document.getElementById("btnDeleteCountdown").classList.toggle("hidden", !cd);
+      openSheet("sheetCountdown");
+    }
+
+    document.getElementById("btnAddCountdown").addEventListener("click", () => openCountdownSheet());
+    document.getElementById("countdownsContainer").addEventListener("click", e => {
+      const card = e.target.closest("[data-cd-id]");
+      if (!card) return;
+      const cd = state.countdowns.find(x => x.id === card.dataset.cdId);
+      if (cd) openCountdownSheet(cd);
+    });
+
+    document.getElementById("cdEmojiPicker").addEventListener("click", e => {
+      const btn = e.target.closest("[data-emoji]");
+      if (!btn) return;
+      selectedCdEmoji = btn.dataset.emoji;
+      document.querySelectorAll("#cdEmojiPicker .emoji-opt").forEach(b => b.classList.toggle("selected", b === btn));
+    });
+
+    document.getElementById("cdColorPicker").addEventListener("click", e => {
+      const btn = e.target.closest("[data-color]");
+      if (!btn) return;
+      selectedCdColor = btn.dataset.color;
+      document.querySelectorAll("#cdColorPicker .color-dot").forEach(b => b.classList.toggle("selected", b === btn));
+    });
+
+    document.getElementById("countdownForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const editId = document.getElementById("cdEditId").value;
+      const title = document.getElementById("cdTitleInput").value.trim();
+      const date = document.getElementById("cdDateInput").value;
+      if (!title || !date) return;
+
+      const data = { title, date, emoji: selectedCdEmoji, color: selectedCdColor };
+      try {
+        if (editId) {
+          await updateDoc(doc(db, "countdowns", editId), data);
+          showToast("Countdown aktualisiert ✓");
+        } else {
+          await addDoc(collection(db, "countdowns"), { ...data, createdAt: serverTimestamp() });
+          showToast("Countdown erstellt ⏳");
+        }
+        closeAllSheets();
+      } catch (err) {
+        showToast("Fehler: " + err.message);
+      }
+    });
+
+    document.getElementById("btnDeleteCountdown").addEventListener("click", async () => {
+      const editId = document.getElementById("cdEditId").value;
+      if (!editId) return;
+      try {
+        await deleteDoc(doc(db, "countdowns", editId));
+        closeAllSheets();
+        showToast("Countdown gelöscht");
+      } catch (err) {
+        showToast("Fehler: " + err.message);
+      }
+    });
+
+    // ---------- TO-DO LISTEN ----------
+    const DEFAULT_TODO_LIST = { id: "default", name: "Allgemein", emoji: "📌" };
+    let selectedTodoListEmoji = "📋";
+
+    function getAllTodoLists() {
+      return [DEFAULT_TODO_LIST, ...state.todoLists];
+    }
+
+    function getTodoListMeta(listId) {
+      return getAllTodoLists().find(l => l.id === listId) || DEFAULT_TODO_LIST;
+    }
+
+    function renderTodos() {
+      const chipsEl = document.getElementById("todoListChips");
+      const barEl = document.getElementById("todoActiveBar");
+      const container = document.getElementById("todosContainer");
+      if (!chipsEl || !container) return;
+
+      const allLists = getAllTodoLists();
+      // Ensure activeTodoListId still exists
+      if (state.activeTodoListId !== "all" && !allLists.some(l => l.id === state.activeTodoListId)) {
+        state.activeTodoListId = "all";
+      }
+
+      const openAll = state.todos.filter(t => !t.done).length;
+      let chipsHtml = `<button class="chip ${state.activeTodoListId === "all" ? "active" : ""}" data-todo-list="all" type="button">Alle (${openAll})</button>`;
+      allLists.forEach(list => {
+        const countOpen = state.todos.filter(t => (t.listId || "default") === list.id && !t.done).length;
+        const isActive = state.activeTodoListId === list.id;
+        chipsHtml += `<button class="chip ${isActive ? "active" : ""}" data-todo-list="${escapeHtml(list.id)}" type="button">${escapeHtml(list.emoji || "📋")} ${escapeHtml(list.name)}${countOpen ? ` (${countOpen})` : ""}</button>`;
+      });
+      chipsEl.innerHTML = chipsHtml;
+
+      // Update Quick Add placeholder
+      const activeListObj = state.activeTodoListId === "all" ? DEFAULT_TODO_LIST : getTodoListMeta(state.activeTodoListId);
+      document.getElementById("todoQuickInput").placeholder = state.activeTodoListId === "all"
+        ? "Neue Aufgabe (Allgemein)…"
+        : `Neue Aufgabe in „${activeListObj.name}“…`;
+
+      // Filter tasks
+      const visibleTodos = state.todos
+        .filter(t => state.activeTodoListId === "all" || (t.listId || "default") === state.activeTodoListId)
+        .sort((a, b) => {
+          if (Boolean(a.done) !== Boolean(b.done)) return a.done ? 1 : -1;
+          if (a.dueDate && b.dueDate && a.dueDate !== b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+          if (a.dueDate && !b.dueDate) return -1;
+          if (!a.dueDate && b.dueDate) return 1;
+          return (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0);
+        });
+
+      const doneInView = visibleTodos.filter(t => t.done).length;
+      const isCustomList = state.activeTodoListId !== "all" && state.activeTodoListId !== "default";
+
+      // Action bar (Clear done / Reset list / Edit custom list)
+      if (doneInView > 0 || isCustomList) {
+        barEl.classList.remove("hidden");
+        barEl.innerHTML = `
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${doneInView > 0 ? `<button class="btn btn-soft btn-sm" data-todo-bar="clear-done" type="button">Erledigte entfernen (${doneInView})</button>` : ""}
+            ${doneInView > 0 && state.activeTodoListId !== "all" ? `<button class="btn btn-soft btn-sm" data-todo-bar="reset-list" type="button">↺ Zurücksetzen</button>` : ""}
+          </div>
+          ${isCustomList ? `<button class="btn btn-soft btn-sm" data-todo-bar="edit-list" type="button">✏️ Liste</button>` : ""}`;
+      } else {
+        barEl.classList.add("hidden");
+      }
+
+      if (!visibleTodos.length) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:18px 8px; color:var(--text-muted); font-size:13.5px;">
+            Alles erledigt! Füge oben eine neue Aufgabe hinzu.
+          </div>`;
+        return;
+      }
+
+      const todayYMD = toYMD(new Date());
+      container.innerHTML = visibleTodos.map(t => {
+        const listMeta = getTodoListMeta(t.listId || "default");
+        let dueHtml = "";
+        if (t.dueDate) {
+          const isOverdue = !t.done && t.dueDate < todayYMD;
+          const isTodayDue = !t.done && t.dueDate === todayYMD;
+          const dueLabel = isTodayDue
+            ? "Heute"
+            : parseYMD(t.dueDate).toLocaleDateString("de-AT", { day: "numeric", month: "short" });
+          dueHtml = `<span class="todo-tag ${isOverdue ? "overdue" : isTodayDue ? "today-due" : ""}">📅 ${escapeHtml(dueLabel)}</span>`;
+        }
+        const listTag = state.activeTodoListId === "all"
+          ? `<span class="todo-tag">${escapeHtml(listMeta.emoji || "📋")} ${escapeHtml(listMeta.name)}</span>`
+          : "";
+        const assigneeTag = t.assignee ? `<span>👤 ${escapeHtml(t.assignee)}</span>` : "";
+
+        return `
+          <div class="todo-item ${t.done ? "done" : ""}" data-todo-id="${escapeHtml(t.id)}">
+            <button class="todo-check" data-todo-action="toggle" type="button" aria-label="Erledigen">${t.done ? "✓" : ""}</button>
+            <div class="todo-body" data-todo-action="edit">
+              <div class="todo-title">${escapeHtml(t.title)}</div>
+              ${(listTag || dueHtml || assigneeTag) ? `<div class="todo-meta">${listTag}${dueHtml}${assigneeTag}</div>` : ""}
+            </div>
+            <button class="shop-del" data-todo-action="delete" type="button" aria-label="Löschen">✕</button>
+          </div>`;
+      }).join("");
+    }
+
+    document.getElementById("todoListChips").addEventListener("click", e => {
+      const chip = e.target.closest("[data-todo-list]");
+      if (!chip) return;
+      state.activeTodoListId = chip.dataset.todoList;
+      renderTodos();
+    });
+
+    document.getElementById("todoQuickForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const input = document.getElementById("todoQuickInput");
+      const title = input.value.trim();
+      if (!title) return;
+      input.value = "";
+
+      const targetListId = state.activeTodoListId === "all" ? "default" : state.activeTodoListId;
+      try {
+        await addDoc(collection(db, "todos"), {
+          title,
+          listId: targetListId,
+          done: false,
+          dueDate: "",
+          assignee: "",
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        showToast("Fehler: " + err.message);
+      }
+    });
+
+    document.getElementById("todoActiveBar").addEventListener("click", async e => {
+      const btn = e.target.closest("[data-todo-bar]");
+      if (!btn) return;
+      const action = btn.dataset.todoBar;
+
+      if (action === "edit-list") {
+        const list = state.todoLists.find(l => l.id === state.activeTodoListId);
+        if (list) openTodoListSheet(list);
+        return;
+      }
+
+      const targets = state.todos.filter(t =>
+        t.done && (state.activeTodoListId === "all" || (t.listId || "default") === state.activeTodoListId)
+      );
+      if (!targets.length) return;
+
+      try {
+        const batch = writeBatch(db);
+        if (action === "clear-done") {
+          targets.forEach(t => batch.delete(doc(db, "todos", t.id)));
+          await batch.commit();
+          showToast(`${targets.length} erledigte Aufgaben entfernt`);
+        } else if (action === "reset-list") {
+          targets.forEach(t => batch.update(doc(db, "todos", t.id), { done: false }));
+          await batch.commit();
+          showToast("Liste wieder zurückgesetzt ↺");
+        }
+      } catch (err) {
+        showToast("Fehler: " + err.message);
+      }
+    });
+
+    document.getElementById("todosContainer").addEventListener("click", async e => {
+      const act = e.target.closest("[data-todo-action]");
+      if (!act) return;
+      const row = act.closest("[data-todo-id]");
+      if (!row) return;
+      const id = row.dataset.todoId;
+      const todo = state.todos.find(t => t.id === id);
+      if (!todo) return;
+
+      if (act.dataset.todoAction === "toggle") {
+        try {
+          await updateDoc(doc(db, "todos", id), { done: !todo.done });
+        } catch (err) {
+          showToast("Fehler: " + err.message);
+        }
+      } else if (act.dataset.todoAction === "delete") {
+        try {
+          await deleteDoc(doc(db, "todos", id));
+        } catch (err) {
+          showToast("Fehler: " + err.message);
+        }
+      } else if (act.dataset.todoAction === "edit") {
+        openTodoEditSheet(todo);
+      }
+    });
+
+    // To-Do List Create/Edit Sheet
+    function openTodoListSheet(list = null) {
+      document.getElementById("todoListSheetTitle").textContent = list ? "Liste bearbeiten" : "Neue To-Do Liste";
+      document.getElementById("todoListEditId").value = list ? list.id : "";
+      document.getElementById("todoListNameInput").value = list?.name || "";
+      selectedTodoListEmoji = list?.emoji || "📋";
+      document.querySelectorAll("#todoListEmojiPicker .emoji-opt").forEach(b => b.classList.toggle("selected", b.dataset.emoji === selectedTodoListEmoji));
+      document.getElementById("btnDeleteTodoList").classList.toggle("hidden", !list);
+      openSheet("sheetTodoList");
+    }
+
+    document.getElementById("btnAddTodoList").addEventListener("click", () => openTodoListSheet());
+    document.getElementById("todoListEmojiPicker").addEventListener("click", e => {
+      const btn = e.target.closest("[data-emoji]");
+      if (!btn) return;
+      selectedTodoListEmoji = btn.dataset.emoji;
+      document.querySelectorAll("#todoListEmojiPicker .emoji-opt").forEach(b => b.classList.toggle("selected", b === btn));
+    });
+
+    document.getElementById("todoListForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const editId = document.getElementById("todoListEditId").value;
+      const name = document.getElementById("todoListNameInput").value.trim();
+      if (!name) return;
+
+      const data = { name, emoji: selectedTodoListEmoji };
+      try {
+        if (editId) {
+          await updateDoc(doc(db, "todoLists", editId), data);
+          showToast("Liste aktualisiert ✓");
+        } else {
+          const ref = await addDoc(collection(db, "todoLists"), { ...data, createdAt: serverTimestamp() });
+          state.activeTodoListId = ref.id;
+          showToast(`Liste „${name}“ erstellt ✓`);
+        }
+        closeAllSheets();
+      } catch (err) {
+        showToast("Fehler: " + err.message);
+      }
+    });
+
+    document.getElementById("btnDeleteTodoList").addEventListener("click", async () => {
+      const editId = document.getElementById("todoListEditId").value;
+      if (!editId) return;
+      try {
+        const batch = writeBatch(db);
+        batch.delete(doc(db, "todoLists", editId));
+        state.todos.filter(t => t.listId === editId).forEach(t => batch.delete(doc(db, "todos", t.id)));
+        await batch.commit();
+        state.activeTodoListId = "all";
+        closeAllSheets();
+        showToast("Liste & Aufgaben gelöscht");
+      } catch (err) {
+        showToast("Fehler: " + err.message);
+      }
+    });
+
+    // Individual To-Do Edit Sheet
+    function openTodoEditSheet(todo) {
+      document.getElementById("todoEditId").value = todo.id;
+      document.getElementById("todoEditTitle").value = todo.title || "";
+      document.getElementById("todoEditDue").value = todo.dueDate || "";
+      document.getElementById("todoEditAssignee").value = todo.assignee || "";
+
+      const sel = document.getElementById("todoEditListSelect");
+      sel.innerHTML = getAllTodoLists()
+        .map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.emoji || "📋")} ${escapeHtml(l.name)}</option>`)
+        .join("");
+      sel.value = todo.listId || "default";
+      openSheet("sheetTodoEdit");
+    }
+
+    document.getElementById("todoEditForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const id = document.getElementById("todoEditId").value;
+      const title = document.getElementById("todoEditTitle").value.trim();
+      if (!id || !title) return;
+      try {
+        await updateDoc(doc(db, "todos", id), {
+          title,
+          listId: document.getElementById("todoEditListSelect").value || "default",
+          dueDate: document.getElementById("todoEditDue").value || "",
+          assignee: document.getElementById("todoEditAssignee").value.trim()
+        });
+        closeAllSheets();
+        showToast("Aufgabe gespeichert ✓");
+      } catch (err) {
+        showToast("Fehler: " + err.message);
+      }
+    });
+
+    document.getElementById("btnDeleteTodoItem").addEventListener("click", async () => {
+      const id = document.getElementById("todoEditId").value;
+      if (!id) return;
+      try {
+        await deleteDoc(doc(db, "todos", id));
+        closeAllSheets();
+        showToast("Aufgabe gelöscht");
       } catch (err) {
         showToast("Fehler: " + err.message);
       }

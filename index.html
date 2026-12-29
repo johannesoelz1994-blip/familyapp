@@ -1902,7 +1902,7 @@
       appId: "1:542596034206:web:c6faec0c18f17e372a158f"
     };
 
-    const DEFAULT_GCAL_CLIENT_ID = "542596034206-dhlpci10ibf4oqvr9rthsgg1n11ifluc.apps.googleusercontent.com";
+    const DEFAULT_GCAL_CLIENT_ID = "542596034206-dhlpci10ibf4oqvr9rthsgg1n11lfluc.apps.googleusercontent.com";
     const GCAL_SCOPE = "https://www.googleapis.com/auth/calendar";
 
     // Dynamically attach Web App Manifest for Android PWA install
@@ -2002,7 +2002,7 @@
       unsubscribers: [],
       // Google Calendar Sync state
       gcal: {
-        clientId: localStorage.getItem("uz_gcal_client_id") || DEFAULT_GCAL_CLIENT_ID,
+        clientId: ((v) => (!v || v === "542596034206-dhlpci10ibf4oqvr9rthsgg1n11ifluc.apps.googleusercontent.com") ? DEFAULT_GCAL_CLIENT_ID : v)(localStorage.getItem("uz_gcal_client_id")),
         calendarId: localStorage.getItem("uz_gcal_cal_id") || "",
         calendarName: localStorage.getItem("uz_gcal_cal_name") || "",
         connectedBefore: localStorage.getItem("uz_gcal_connected") === "1",

@@ -1,0 +1,3634 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F4F6F8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Unser Zuhause" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Unser Zuhause – Family App</title>
+
+  <!-- Inline SVG Favicon & Touch Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310B981'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='128' fill='url(%23g)'/%3E%3Cpath d='M256 126L116 244h44v136h76v-84h40v84h76V244h44L256 126z' fill='white'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310B981'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='128' fill='url(%23g)'/%3E%3Cpath d='M256 126L116 244h44v136h76v-84h40v84h76V244h44L256 126z' fill='white'/%3E%3C/svg%3E" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Google Identity Services (for 2-way Google Calendar Sync) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <style>
+    :root {
+      --bg: #F4F6F8;
+      --surface: #FFFFFF;
+      --surface-soft: #F8FAFC;
+      --text: #0F172A;
+      --text-muted: #64748B;
+      --text-light: #94A3B8;
+      --border: rgba(15, 23, 42, 0.07);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 18px 42px rgba(15, 23, 42, 0.12);
+      --emerald: #10B981;
+      --emerald-dark: #059669;
+      --emerald-soft: #ECFDF5;
+      --blue: #3B82F6;
+      --blue-soft: #EFF6FF;
+      --amber: #F59E0B;
+      --amber-soft: #FFFBEB;
+      --rose: #F43F5E;
+      --rose-soft: #FFF1F2;
+      --violet: #8B5CF6;
+      --violet-soft: #F5F3FF;
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      overscroll-behavior-y: none;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: 16px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ---------- AUTH / LOGIN SCREEN ---------- */
+    .auth-screen {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(59, 130, 246, 0.12), transparent 45%),
+        var(--bg);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border-radius: 28px;
+      padding: 36px 28px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .auth-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      box-shadow: 0 12px 26px rgba(16, 185, 129, 0.32);
+      margin-bottom: 18px;
+    }
+
+    .auth-card h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .auth-card p {
+      margin: 0 0 26px;
+      color: var(--text-muted);
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
+
+    .btn-google {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: #0F172A;
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 15px 20px;
+      border-radius: 16px;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.16);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-google:active { transform: scale(0.98); }
+
+    .auth-security-note {
+      margin-top: 20px;
+      padding: 12px 14px;
+      background: var(--emerald-soft);
+      color: #065F46;
+      border-radius: 14px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      text-align: left;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .auth-error {
+      margin-top: 16px;
+      padding: 13px 14px;
+      background: var(--rose-soft);
+      color: #9F1239;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    /* ---------- HEADER (GLASSMORPHIC) ---------- */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+      background: rgba(244, 246, 248, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+    }
+
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.25);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      display: inline-block;
+    }
+
+    .dot.offline { background: var(--amber); }
+    .dot.error { background: var(--rose); }
+    .dot.syncing {
+      background: var(--blue);
+      animation: pulse 1.1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.3); }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avatar-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #0F172A;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ---------- MAIN CONTAINER ---------- */
+    .app-main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 16px calc(106px + var(--safe-bottom));
+    }
+
+    .tab-view { display: none; animation: fadeIn 0.18s ease; }
+    .tab-view.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------- BENTO CARDS ---------- */
+    .bento-card {
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 18px 2px 10px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* ---------- BUTTONS & CHIPS ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 14px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--emerald); color: #fff; box-shadow: 0 6px 16px rgba(16, 185, 129, 0.26); }
+    .btn-dark { background: #0F172A; color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; box-shadow: 0 6px 16px rgba(59, 130, 246, 0.24); }
+    .btn-soft { background: #F1F5F9; color: var(--text); }
+    .btn-danger-soft { background: var(--rose-soft); color: #BE123C; }
+    .btn-sm { padding: 8px 12px; font-size: 12.5px; border-radius: 11px; }
+    .btn-block { width: 100%; }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: #F1F5F9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.93); }
+
+    /* ---------- SHOPPING LIST ---------- */
+    .progress-hero {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      color: #fff;
+      border: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-hero.complete {
+      background: linear-gradient(135deg, #059669 0%, #10B981 100%);
+    }
+
+    .progress-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .progress-title {
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0.78;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .progress-headline {
+      font-size: 21px;
+      font-weight: 800;
+      margin-top: 3px;
+      letter-spacing: -0.02em;
+    }
+
+    .progress-pct {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .progress-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 10px 12px;
+      backdrop-filter: blur(8px);
+    }
+
+    .stat-val {
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      opacity: 0.76;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #34D399, #6EE7B7);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .progress-hero.complete .progress-fill {
+      background: #FFFFFF;
+    }
+
+    .progress-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 12.5px;
+    }
+
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .quick-add-card {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quick-add-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input {
+      width: 100%;
+      background: var(--surface-soft);
+      border: 1.5px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .input:focus {
+      border-color: var(--emerald);
+      background: #fff;
+    }
+
+    .input-sm {
+      padding: 9px 11px;
+      font-size: 14px;
+      border-radius: 12px;
+    }
+
+    .hofer-cat-card {
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .hofer-cat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .hofer-cat-title {
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cat-count {
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #F1F5F9;
+      color: var(--text-muted);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .shop-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 4px;
+      border-top: 1px solid #F1F5F9;
+      transition: opacity 0.2s ease;
+    }
+
+    .shop-item:first-of-type { border-top: none; }
+
+    .shop-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid #CBD5E1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      transition: all 0.15s ease;
+    }
+
+    .shop-item.checked .shop-check {
+      background: var(--emerald);
+      border-color: var(--emerald);
+    }
+
+    .shop-item.checked .shop-name {
+      text-decoration: line-through;
+      color: var(--text-light);
+    }
+
+    .shop-info {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .shop-name {
+      font-size: 15px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .shop-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .shop-del {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      color: var(--text-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+    .shop-del:active { background: var(--rose-soft); color: var(--rose); }
+
+    /* ---------- CALENDAR ---------- */
+    .gcal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .gcal-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .g-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .g-badge-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 800;
+      font-size: 10.5px;
+      flex-shrink: 0;
+    }
+
+    .gcal-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gcal-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spin { animation: spin 0.9s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .cal-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #E2E8F0;
+      padding: 4px;
+      border-radius: 14px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      padding: 8px 6px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .cal-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cal-period-label {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-align: center;
+      flex: 1;
+    }
+
+    .month-grid-head, .month-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .month-grid-head div {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-light);
+      padding-bottom: 6px;
+    }
+
+    .month-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      position: relative;
+      transition: background 0.12s ease;
+    }
+
+    .month-cell.other-month { color: #CBD5E1; font-weight: 500; }
+    .month-cell.today { background: var(--emerald-soft); color: var(--emerald-dark); }
+    .month-cell.selected { background: #0F172A; color: #fff; }
+
+    .dot-row {
+      display: flex;
+      gap: 2.5px;
+      margin-top: 3px;
+      height: 5px;
+    }
+
+    .ev-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+    .ev-dot.local { background: var(--emerald); }
+    .month-cell.selected .ev-dot { background: #6EE7B7; }
+
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+
+    .week-day-pill {
+      padding: 9px 4px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .week-day-pill.today { border-color: var(--emerald); background: var(--emerald-soft); }
+    .week-day-pill.selected { background: #0F172A; color: #fff; border-color: #0F172A; }
+    .week-day-pill span:first-child { font-size: 11px; font-weight: 700; opacity: 0.72; }
+    .week-day-pill span:nth-child(2) { font-size: 15px; font-weight: 800; }
+
+    .event-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 9px;
+      cursor: pointer;
+    }
+
+    .event-accent {
+      width: 4px;
+      align-self: stretch;
+      border-radius: 99px;
+      background: var(--emerald);
+      flex-shrink: 0;
+    }
+    .event-accent.google { background: var(--blue); }
+
+    .event-time {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .event-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .event-loc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* ---------- MEAL PLAN ---------- */
+    .meal-day-card {
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    .meal-day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .meal-day-name {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .today-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .meal-slots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 430px) {
+      .meal-slots { grid-template-columns: 1fr; }
+    }
+
+    .meal-slot {
+      background: var(--surface-soft);
+      border: 1.5px dashed #CBD5E1;
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .meal-slot.filled {
+      background: #fff;
+      border-style: solid;
+      border-color: #E2E8F0;
+    }
+
+    .meal-slot-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .meal-slot-val {
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 3px;
+      color: var(--text);
+    }
+
+    .meal-slot:not(.filled) .meal-slot-val {
+      color: var(--text-light);
+      font-weight: 500;
+    }
+
+    /* ---------- RECIPES & THERMOMIX ---------- */
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chip.active {
+      background: #0F172A;
+      color: #fff;
+      border-color: #0F172A;
+    }
+
+    .chip.tm-active {
+      background: #059669;
+      color: #fff;
+      border-color: #059669;
+    }
+
+    .recipe-card {
+      padding: 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .recipe-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .recipe-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .recipe-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #F1F5F9;
+      color: var(--text-muted);
+    }
+
+    .badge-tm {
+      background: #ECFDF5;
+      color: #047857;
+    }
+
+    .tm-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #ECFDF5;
+      color: #047857;
+      border: 1px solid #A7F3D0;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      margin: 2px 2px;
+    }
+
+    /* ---------- NOTES ---------- */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 440px) {
+      .notes-grid { grid-template-columns: 1fr; }
+    }
+
+    .note-card {
+      border-radius: 20px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .note-white { background: #FFFFFF; }
+    .note-mint { background: #ECFDF5; border-color: #D1FAE5; }
+    .note-amber { background: #FFFBEB; border-color: #FEF3C7; }
+    .note-sky { background: #EFF6FF; border-color: #DBEAFE; }
+    .note-rose { background: #FFF1F2; border-color: #FFE4E6; }
+
+    .note-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .note-body {
+      font-size: 13.5px;
+      color: #334155;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 6;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .note-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    /* ---------- FLOATING NAVIGATION DOCK ---------- */
+    .nav-dock-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(12px + var(--safe-bottom));
+      z-index: 50;
+      padding: 0 14px;
+      pointer-events: none;
+    }
+
+    .nav-dock {
+      max-width: 520px;
+      margin: 0 auto;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 26px;
+      padding: 7px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.28);
+      pointer-events: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 4px;
+      border-radius: 20px;
+      color: #94A3B8;
+      font-size: 10.5px;
+      font-weight: 700;
+      transition: all 0.16s ease;
+    }
+
+    .nav-item .nav-ico { font-size: 19px; line-height: 1; }
+
+    .nav-item.active {
+      background: #FFFFFF;
+      color: #0F172A;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    /* ---------- BOTTOM SHEETS (MODALS) ---------- */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 600px;
+      max-height: 90dvh;
+      background: var(--surface);
+      border-radius: 28px 28px 0 0;
+      padding: 12px 20px calc(22px + var(--safe-bottom));
+      overflow-y: auto;
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sheet-backdrop.open .sheet { transform: translateY(0); }
+
+    .sheet-handle {
+      width: 42px;
+      height: 5px;
+      border-radius: 99px;
+      background: #CBD5E1;
+      margin: 0 auto 14px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .sheet-header h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #CBD5E1;
+      border-radius: 999px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.18);
+    }
+    .switch input:checked + .slider { background: var(--emerald); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    .color-dots {
+      display: flex;
+      gap: 10px;
+    }
+    .color-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid #CBD5E1;
+    }
+    .color-dot.selected {
+      border-color: #0F172A;
+      transform: scale(1.12);
+    }
+
+    /* ---------- EMPTY STATES & TOAST ---------- */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state .emoji { font-size: 40px; margin-bottom: 8px; }
+    .empty-state h3 { margin: 0 0 6px; color: var(--text); font-size: 16.5px; }
+    .empty-state p { margin: 0 0 14px; font-size: 13.5px; line-height: 1.5; }
+
+    .toast {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-120px);
+      z-index: 200;
+      background: #0F172A;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .banner-warn {
+      background: var(--amber-soft);
+      border: 1px solid #FDE68A;
+      color: #92400E;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .ing-check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid #F1F5F9;
+      font-size: 14.5px;
+    }
+    .ing-check-row input { width: 19px; height: 19px; accent-color: var(--emerald); }
+
+    .step-item {
+      display: flex;
+      gap: 11px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: #0F172A;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ========== LOGIN / AUTH SCREEN ========== -->
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo">🏡</div>
+      <h1>Unser Zuhause</h1>
+      <p>Eure private Familien-App für Einkaufsliste, gemeinsamen Google Kalender, Essensplan, Thermomix-Rezepte &amp; Notizen.</p>
+
+      <button id="btnGoogleLogin" class="btn-google" type="button">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.6 32.6 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.2 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+        </svg>
+        Mit Google anmelden
+      </button>
+
+      <div id="authErrorBox" class="auth-error hidden"></div>
+
+      <div class="auth-security-note">
+        <span>🔒</span>
+        <span><strong>Privat &amp; verschlüsselt:</strong> Nur die in deinen Firebase-Sicherheitsregeln freigegebenen Familien-Adressen haben Zugriff auf eure Daten.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== ACCESS DENIED SCREEN (NOT IN WHITELIST) ========== -->
+  <section id="deniedScreen" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="auth-logo" style="background: linear-gradient(135deg, #F43F5E, #E11D48);">🔒</div>
+      <h1>Kein Zugriff</h1>
+      <p>Du bist angemeldet als <strong id="deniedEmail"></strong>, aber diese Adresse steht noch nicht in den Firestore-Sicherheitsregeln eurer Familie.</p>
+      <button id="btnDeniedLogout" class="btn btn-dark btn-block" type="button">Mit anderem Konto anmelden</button>
+    </div>
+  </section>
+
+  <!-- ========== MAIN APP SHELL ========== -->
+  <div id="appShell" class="hidden">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon">🏡</div>
+          <div class="brand-text">
+            <h1>Unser Zuhause</h1>
+            <div class="sync-pill">
+              <span id="fbStatusDot" class="dot"></span>
+              <span id="fbStatusText">Live synchronisiert</span>
+            </div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="btnOpenAccount" class="avatar-btn" type="button" title="Konto &amp; Einstellungen">U</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- ==================== TAB 1: EINKAUFSLISTE ==================== -->
+      <section id="tab-shopping" class="tab-view active">
+        <!-- Progress Overview Bento Card -->
+        <div id="shopProgressCard" class="bento-card progress-hero">
+          <div class="progress-top">
+            <div>
+              <div class="progress-title">Hofer-Einkaufsliste</div>
+              <div id="shopHeadline" class="progress-headline">Bereit für den Einkauf</div>
+            </div>
+            <div id="shopPct" class="progress-pct">0%</div>
+          </div>
+
+          <div class="progress-stats">
+            <div class="stat-box">
+              <div id="statTotal" class="stat-val">0</div>
+              <div class="stat-lbl">Artikel gesamt</div>
+            </div>
+            <div class="stat-box">
+              <div id="statChecked" class="stat-val">0</div>
+              <div class="stat-lbl">Abgehakt</div>
+            </div>
+            <div class="stat-box">
+              <div id="statOpen" class="stat-val">0</div>
+              <div class="stat-lbl">Noch offen</div>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div id="shopProgressFill" class="progress-fill"></div>
+          </div>
+
+          <div class="progress-actions">
+            <span id="shopSubHint" style="opacity:0.85;">Automatisch nach Hofer-Laufweg sortiert</span>
+            <button id="btnClearChecked" class="btn-ghost-light hidden" type="button">Abgehakte aufräumen</button>
+          </div>
+        </div>
+
+        <!-- Quick Add Card -->
+        <form id="quickAddForm" class="bento-card quick-add-card">
+          <div class="quick-add-row">
+            <input id="shopItemInput" class="input" type="text" placeholder="Artikel hinzufügen (z. B. Bananen, Milch)…" autocomplete="off" required />
+            <button class="btn btn-primary" type="submit" style="padding: 0 18px; flex-shrink:0;">＋</button>
+          </div>
+          <div class="quick-add-row">
+            <input id="shopQtyInput" class="input input-sm" type="text" placeholder="Menge (z. B. 2x, 500g)" style="max-width: 155px;" />
+            <select id="shopCatSelect" class="input input-sm">
+              <option value="auto">✨ Hofer-Kategorie (Auto)</option>
+            </select>
+          </div>
+        </form>
+
+        <!-- Shopping Categories List -->
+        <div id="shoppingListContainer"></div>
+      </section>
+
+      <!-- ==================== TAB 2: KALENDER ==================== -->
+      <section id="tab-calendar" class="tab-view">
+        <!-- Google Calendar Status Bar -->
+        <div class="bento-card gcal-bar">
+          <div class="gcal-info">
+            <div class="g-badge">G</div>
+            <div style="min-width:0;">
+              <div id="gcalBarTitle" class="gcal-title">Google Kalender nicht verbunden</div>
+              <div id="gcalBarSub" class="gcal-sub">Tippe auf ⚙️ zum Verbinden (2-Wege-Sync)</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button id="btnGcalSync" class="icon-btn" type="button" title="Jetzt synchronisieren">🔄</button>
+            <button id="btnGcalSettings" class="icon-btn" type="button" title="Google Kalender Einstellungen">⚙️</button>
+          </div>
+        </div>
+
+        <!-- Re-auth gentle banner (shown when 1h token expired) -->
+        <div id="gcalReconnectBanner" class="banner-warn hidden">
+          <span>Google-Sitzung abgelaufen – kurz aktualisieren:</span>
+          <button id="btnGcalQuickReconnect" class="btn btn-blue btn-sm" type="button">Sync erneuern</button>
+        </div>
+
+        <!-- View Switcher & Date Nav -->
+        <div class="bento-card cal-controls">
+          <div class="segmented" role="tablist">
+            <button class="seg-btn" data-cal-view="day" type="button">Tag</button>
+            <button class="seg-btn" data-cal-view="week" type="button">Woche</button>
+            <button class="seg-btn active" data-cal-view="month" type="button">Monat</button>
+          </div>
+          <div class="cal-nav-row">
+            <button id="btnCalPrev" class="icon-btn" type="button">‹</button>
+            <div id="calPeriodLabel" class="cal-period-label">Monat</div>
+            <button id="btnCalToday" class="btn btn-soft btn-sm" type="button">Heute</button>
+            <button id="btnCalNext" class="icon-btn" type="button">›</button>
+            <button id="btnAddEvent" class="btn btn-primary btn-sm" type="button">＋ Termin</button>
+          </div>
+        </div>
+
+        <!-- Calendar Content -->
+        <div id="calendarContainer"></div>
+      </section>
+
+      <!-- ==================== TAB 3: ESSENSPLAN ==================== -->
+      <section id="tab-mealplan" class="tab-view">
+        <div class="bento-card" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div>
+            <div style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Wochenplan</div>
+            <div id="mealWeekLabel" style="font-size:17px; font-weight:800; margin-top:2px;">Diese Woche</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button id="btnMealPrevWeek" class="icon-btn" type="button">‹</button>
+            <button id="btnMealThisWeek" class="btn btn-soft btn-sm" type="button">Aktuell</button>
+            <button id="btnMealNextWeek" class="icon-btn" type="button">›</button>
+          </div>
+        </div>
+
+        <div id="mealPlanContainer"></div>
+      </section>
+
+      <!-- ==================== TAB 4: REZEPTE (THERMOMIX / COOKIDOO) ==================== -->
+      <section id="tab-recipes" class="tab-view">
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <input id="recipeSearch" class="input" type="search" placeholder="Rezepte oder Zutaten suchen…" />
+          <button id="btnAddRecipe" class="btn btn-primary" type="button" style="flex-shrink:0;">＋ Rezept</button>
+        </div>
+
+        <div class="filter-row">
+          <button class="chip active" data-recipe-filter="all" type="button">Alle Rezepte</button>
+          <button class="chip" data-recipe-filter="tm" type="button">🌿 Thermomix</button>
+          <button class="chip" data-recipe-filter="fav" type="button">⭐ Favoriten</button>
+        </div>
+
+        <div id="recipesContainer"></div>
+      </section>
+
+      <!-- ==================== TAB 5: NOTIZEN ==================== -->
+      <section id="tab-notes" class="tab-view">
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <input id="noteSearch" class="input" type="search" placeholder="Notizen durchsuchen…" />
+          <button id="btnAddNote" class="btn btn-primary" type="button" style="flex-shrink:0;">＋ Notiz</button>
+        </div>
+        <div id="notesContainer" class="notes-grid"></div>
+      </section>
+    </main>
+
+    <!-- Floating Navigation Dock -->
+    <nav class="nav-dock-wrap" aria-label="Hauptnavigation">
+      <div class="nav-dock">
+        <button class="nav-item active" data-tab="shopping" type="button">
+          <span class="nav-ico">🛒</span>
+          <span>Einkauf</span>
+        </button>
+        <button class="nav-item" data-tab="calendar" type="button">
+          <span class="nav-ico">📅</span>
+          <span>Kalender</span>
+        </button>
+        <button class="nav-item" data-tab="mealplan" type="button">
+          <span class="nav-ico">🍽️</span>
+          <span>Plan</span>
+        </button>
+        <button class="nav-item" data-tab="recipes" type="button">
+          <span class="nav-ico">🌿</span>
+          <span>Rezepte</span>
+        </button>
+        <button class="nav-item" data-tab="notes" type="button">
+          <span class="nav-ico">📝</span>
+          <span>Notizen</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== BOTTOM SHEET: ACCOUNT & INFO ==================== -->
+  <div id="sheetAccount" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2>Konto &amp; App</h2>
+        <button class="icon-btn" data-close-sheet type="button">✕</button>
+      </div>
+      <div class="bento-card" style="background:var(--surface-soft); margin-bottom:14px;">
+        <div style="font-size:12px; color:var(--text-muted); font-weight:700;">Angemeldet als</div>
+        <div id="accName" style="font-size:16px; font-weight:800; margin-top:2px;">–</div>
+        <div id="accEmail" style="font-size:13px; color:var(--text-muted);">–</div>
+      </div>
+      <div class="bento-card" style="background:var(--emerald-soft); border-color:#A7F3D0; margin-bottom:16px;">
+        <div style="font-size:13.5px; font-weight:800; color:#065F46;">📱 Als App installieren (PWA)</div>
+        <div style="font-size:12.5px; color:#065F46; margin-top:4px; line-height:1.45;">
+          <strong>Android (Chrome):</strong> Menü (⋮) → „App installieren“ oder „Zum Startbildschirm zufügen“.<br />
+          <strong>iPhone (Safari):</strong> Teilen-Symbol (⬆️) → „Zum Home-Bildschirm“.
+        </div>
+      </div>
+      <button id="btnLogout" class="btn btn-danger-soft btn-block" type="button">Abmelden</button>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM SHEET: GOOGLE CALENDAR SETTINGS ==================== -->
+  <div id="sheetGcal" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2>Google Kalender Sync</h2>
+        <button class="icon-btn" data-close-sheet type="button">✕</button>
+      </div>
+
+      <div id="gcalStatusBox" class="bento-card" style="background:var(--blue-soft); border-color:#BFDBFE; margin-bottom:14px;">
+        <div id="gcalModalStatus" style="font-size:14px; font-weight:800; color:#1E40AF;">Noch nicht verbunden</div>
+        <div id="gcalModalSub" style="font-size:12.5px; color:#1E3A8A; margin-top:3px;">Verbinde dein Google-Konto, um euren gemeinsamen Familienkalender in beide Richtungen zu synchronisieren.</div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-bottom:16px;">
+        <button id="btnConnectGcal" class="btn btn-blue btn-block" type="button">Mit Google Kalender verbinden</button>
+        <button id="btnDisconnectGcal" class="btn btn-danger-soft hidden" type="button">Trennen</button>
+      </div>
+
+      <div id="gcalCalPickerWrap" class="field hidden">
+        <label for="gcalCalendarSelect">Welcher Kalender soll synchronisiert werden?</label>
+        <select id="gcalCalendarSelect" class="input"></select>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:5px;">Nur der ausgewählte Kalender wird gelesen und beschrieben. Private Kalender bleiben getrennt.</div>
+      </div>
+
+      <div class="switch-row">
+        <div>
+          <div style="font-size:14px; font-weight:700;">Auto-Sync beim Öffnen</div>
+          <div style="font-size:12px; color:var(--text-muted);">Synchronisiert Termine automatisch beim App-Start</div>
+        </div>
+        <label class="switch">
+          <input id="toggleAutoSyncOpen" type="checkbox" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row">
+        <div>
+          <div style="font-size:14px; font-weight:700;">Auto-Sync bei Rückkehr</div>
+          <div style="font-size:12px; color:var(--text-muted);">Aktualisiert beim Zurückwechseln (60 Sek. Pause)</div>
+        </div>
+        <label class="switch">
+          <input id="toggleAutoSyncResume" type="checkbox" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="field" style="margin-top:14px;">
+        <label for="gcalClientIdInput">Google OAuth Client-ID (bereits vorkonfiguriert)</label>
+        <input id="gcalClientIdInput" class="input input-sm" type="text" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM SHEET: ADD / EDIT EVENT ==================== -->
+  <div id="sheetEvent" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="eventSheetTitle">Neuer Termin</h2>
+        <button class="icon-btn" data-close-sheet type="button">✕</button>
+      </div>
+      <form id="eventForm">
+        <input type="hidden" id="evEditId" />
+        <input type="hidden" id="evEditSource" />
+
+        <div class="field">
+          <label for="evTitle">Titel</label>
+          <input id="evTitle" class="input" type="text" placeholder="z. B. Zahnarzt, Fußballtraining…" required />
+        </div>
+
+        <div class="switch-row">
+          <div style="font-size:14px; font-weight:700;">Ganztägig</div>
+          <label class="switch">
+            <input id="evAllDay" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="evDate">Datum</label>
+            <input id="evDate" class="input" type="date" required />
+          </div>
+          <div class="field" id="evEndDateWrap">
+            <label for="evEndDate">Bis Datum</label>
+            <input id="evEndDate" class="input" type="date" />
+          </div>
+        </div>
+
+        <div id="evTimeRow" class="row-2">
+          <div class="field">
+            <label for="evStartTime">Beginn</label>
+            <input id="evStartTime" class="input" type="time" value="09:00" />
+          </div>
+          <div class="field">
+            <label for="evEndTime">Ende</label>
+            <input id="evEndTime" class="input" type="time" value="10:00" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="evLocation">Ort (optional)</label>
+          <input id="evLocation" class="input" type="text" placeholder="z. B. Praxis Dr. Müller" />
+        </div>
+
+        <div class="field">
+          <label for="evNotes">Beschreibung (optional)</label>
+          <textarea id="evNotes" class="input" rows="3" placeholder="Wichtige Infos zum Termin…"></textarea>
+        </div>
+
+        <div id="evTargetHint" style="font-size:12px; color:var(--text-muted); margin-bottom:14px;"></div>
+
+        <div style="display:flex; gap:8px;">
+          <button id="btnDeleteEvent" class="btn btn-danger-soft hidden" type="button">Löschen</button>
+          <button id="btnSaveEvent" class="btn btn-primary btn-block" type="submit">Speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM SHEET: MEAL SLOT PICKER ==================== -->
+  <div id="sheetMeal" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="mealSheetTitle">Gericht planen</h2>
+        <button class="icon-btn" data-close-sheet type="button">✕</button>
+      </div>
+      <form id="mealForm">
+        <input type="hidden" id="mealDayKey" />
+        <input type="hidden" id="mealSlotKey" />
+
+        <div class="field">
+          <label for="mealRecipeSelect">Aus deinen Rezepten wählen (optional)</label>
+          <select id="mealRecipeSelect" class="input">
+            <option value="">— Freitext eingeben —</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="mealTextInput">Gericht</label>
+          <input id="mealTextInput" class="input" type="text" placeholder="z. B. Spaghetti Bolognese, Reste…" />
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button id="btnClearMeal" class="btn btn-danger-soft" type="button">Leeren</button>
+          <button class="btn btn-primary btn-block" type="submit">Speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM SHEET: ADD / EDIT RECIPE ==================== -->
+  <div id="sheetRecipeForm" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="recipeFormTitle">Neues Rezept</h2>
+        <button class="icon-btn" data-close-sheet type="button">✕</button>
+      </div>
+
+      <div class="segmented" style="grid-template-columns:1fr 1fr; margin-bottom:14px;">
+        <button class="seg-btn active" data-rec-mode="manual" type="button">Eigenes Rezept</button>
+        <button class="seg-btn" data-rec-mode="cookidoo" type="button">🌿 Cookidoo Import</button>
+      </div>
+
+      <form id="recipeForm">
+        <input type="hidden" id="recEditId" />
+
+        <!-- Cookidoo Import Helper Box -->
+        <div id="cookidooHelperBox" class="bento-card hidden" style="background:var(--emerald-soft); border-color:#A7F3D0; padding:13px;">
+          <div style="font-size:13px; font-weight:800; color:#065F46; margin-bottom:6px;">🌿 Schnell-Import aus Cookidoo</div>
+          <div style="font-size:12px; color:#065F46; line-height:1.45; margin-bottom:8px;">
+            Kopiere den Link und die Zutaten direkt aus deiner Cookidoo-App. Mengen &amp; Hofer-Kategorien werden automatisch erkannt!
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="recCookidooUrl" style="color:#065F46;">Cookidoo Rezept-Link</label>
+            <input id="recCookidooUrl" class="input input-sm" type="url" placeholder="https://cookidoo.at/recipes/recipe/de-AT/r..." />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="recTitle">Rezeptname</label>
+          <input id="recTitle" class="input" type="text" placeholder="z. B. Cremiges Pilzrisotto" required />
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="recTime">Zeit (Min.)</label>
+            <input id="recTime" class="input" type="number" min="1" placeholder="25" />
+          </div>
+          <div class="field">
+            <label for="recServings">Portionen</label>
+            <input id="recServings" class="input" type="number" min="1" value="4" />
+          </div>
+        </div>
+
+        <div class="switch-row">
+          <div style="font-size:14px; font-weight:700;">🌿 Thermomix-Rezept</div>
+          <label class="switch">
+            <input id="recIsTm" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="field">
+          <label for="recIngredients">Zutaten (eine pro Zeile, z. B. „300 g Risottoreis“)</label>
+          <textarea id="recIngredients" class="input" rows="5" placeholder="300 g Risottoreis&#10;1 Zwiebel&#10;250 g Champignons&#10;50 g Parmesan"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="recSteps">Zubereitung (ein Schritt pro Zeile – TM-Angaben wie „12 Min. / 100°C / Stufe 2“ werden automatisch hervorgehoben)</label>
+          <textarea id="recSteps" class="input" rows="5" placeholder="Zwiebel in den Mixtopf geben und 5 Sek. / Stufe 5 zerkleinern.&#10;Öl zugeben und 3 Min. / 120°C / Stufe 1 dünsten."></textarea>
+        </div>
+
+        <button class="btn btn-primary btn-block" type="submit">Rezept speichern</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM SHEET: RECIPE DETAIL ==================== -->
+  <div id="sheetRecipeDetail" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="detailRecTitle" style="padding-right:8px;">Rezept</h2>
+        <button class="icon-btn" data-close-sheet type="button">✕</button>
+      </div>
+
+      <div id="detailRecBadges" class="recipe-badges" style="margin-top:0; margin-bottom:14px;"></div>
+
+      <div id="detailCookidooWrap" class="hidden" style="margin-bottom:14px;">
+        <a id="detailCookidooLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block" style="text-decoration:none; background:#047857;">
+          🌿 In Cookidoo-App öffnen ↗
+        </a>
+      </div>
+
+      <div class="section-title-row" style="margin-top:6px;">
+        <h3 class="section-title">Zutaten</h3>
+        <button id="btnSelectAllIng" class="btn btn-soft btn-sm" type="button">Alle an/ab</button>
+      </div>
+      <div id="detailIngList" style="margin-bottom:14px;"></div>
+
+      <button id="btnPushIngToShop" class="btn btn-primary btn-block" type="button" style="margin-bottom:18px;">
+        🛒 Ausgewählte Zutaten auf Einkaufsliste
+      </button>
+
+      <h3 class="section-title" style="margin-bottom:10px;">Zubereitung</h3>
+      <div id="detailStepsList" style="margin-bottom:18px;"></div>
+
+      <div style="display:flex; gap:8px;">
+        <button id="btnDetailEditRec" class="btn btn-soft btn-block" type="button">✏️ Bearbeiten</button>
+        <button id="btnDetailDeleteRec" class="btn btn-danger-soft" type="button">Löschen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM SHEET: ADD / EDIT NOTE ==================== -->
+  <div id="sheetNote" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="noteSheetTitle">Neue Notiz</h2>
+        <button class="icon-btn" data-close-sheet type="button">✕</button>
+      </div>
+      <form id="noteForm">
+        <input type="hidden" id="noteEditId" />
+        <div class="field">
+          <label for="noteTitleInput">Titel</label>
+          <input id="noteTitleInput" class="input" type="text" placeholder="z. B. Urlaubs-Packliste, WLAN-Passwort…" required />
+        </div>
+        <div class="field">
+          <label for="noteContentInput">Inhalt</label>
+          <textarea id="noteContentInput" class="input" rows="6" placeholder="Notiz schreiben…"></textarea>
+        </div>
+
+        <div class="switch-row">
+          <div style="font-size:14px; font-weight:700;">📌 Oben anheften</div>
+          <label class="switch">
+            <input id="notePinnedInput" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="field">
+          <label>Farbe</label>
+          <div class="color-dots" id="noteColorPicker">
+            <button type="button" class="color-dot selected" data-color="white" style="background:#FFFFFF;"></button>
+            <button type="button" class="color-dot" data-color="mint" style="background:#A7F3D0;"></button>
+            <button type="button" class="color-dot" data-color="amber" style="background:#FDE68A;"></button>
+            <button type="button" class="color-dot" data-color="sky" style="background:#BFDBFE;"></button>
+            <button type="button" class="color-dot" data-color="rose" style="background:#FECDD3;"></button>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button id="btnDeleteNote" class="btn btn-danger-soft hidden" type="button">Löschen</button>
+          <button class="btn btn-primary btn-block" type="submit">Speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== APP SCRIPT (FIREBASE + GOOGLE CALENDAR + UI) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      initializeFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager,
+      collection,
+      doc,
+      addDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      writeBatch,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. KONFIGURATION (Deine persönlichen Firebase- & Google-Cloud-Daten)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBD2DYVePflSenZpZpHS6ASQek3Gs0aclQ",
+      authDomain: "familyapp-af037.firebaseapp.com",
+      projectId: "familyapp-af037",
+      storageBucket: "familyapp-af037.firebasestorage.app",
+      messagingSenderId: "542596034206",
+      appId: "1:542596034206:web:c6faec0c18f17e372a158f"
+    };
+
+    const DEFAULT_GCAL_CLIENT_ID = "542596034206-dhlpci10ibf4oqvr9rthsgg1n11ifluc.apps.googleusercontent.com";
+    const GCAL_SCOPE = "https://www.googleapis.com/auth/calendar";
+
+    // Dynamically attach Web App Manifest for Android PWA install
+    try {
+      const manifest = {
+        name: "Unser Zuhause – Family App",
+        short_name: "Unser Zuhause",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#F4F6F8",
+        theme_color: "#10B981",
+        icons: [{
+          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='128' fill='%2310B981'/%3E%3Cpath d='M256 126L116 244h44v136h76v-84h40v84h76V244h44L256 126z' fill='white'/%3E%3C/svg%3E",
+          sizes: "512x512",
+          type: "image/svg+xml",
+          purpose: "any maskable"
+        }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    } catch (_) {}
+
+    // Initialize Firebase with Offline Persistence (ideal im Hofer-Supermarkt!)
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    auth.languageCode = "de";
+
+    let db;
+    try {
+      db = initializeFirestore(app, {
+        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+      });
+    } catch (_) {
+      db = initializeFirestore(app, {});
+    }
+
+    // =========================================================================
+    // 2. HOFER-LAUFWEG KATEGORIEN & SMART PARSER
+    // =========================================================================
+    const HOFER_CATEGORIES = [
+      { id: "obst",      label: "Obst & Gemüse",           icon: "🥬", keywords: ["apfel","äpfel","banane","birne","orange","mandarine","zitrone","limette","beere","erdbeer","himbeer","heidelbeer","traube","melone","mango","avocado","tomate","gurke","paprika","zwiebel","knoblauch","karotte","möhre","kartoffel","salat","spinat","brokkoli","blumenkohl","zucchini","aubergine","pilz","champignon","lauch","sellerie","kräuter","petersilie","basilikum","schnittlauch","ingwer","kohl","kraut","radieschen","rucola","obst","gemüse"] },
+      { id: "backbox",   label: "Backbox & Brot",          icon: "🥖", keywords: ["brot","semmel","brötchen","weckerl","breze","croissant","baguette","toast","kornspitz","kuchen","gebäck","vollkornbrot","laugenstange","fladenbrot","wraps","tortilla"] },
+      { id: "kuehl",     label: "Kühlregal & Milch",       icon: "🧀", keywords: ["milch","hafermilch","butter","margarine","käse","parmesan","mozzarella","gouda","bergkäse","frischkäse","topfen","quark","joghurt","sky","sahne","obers","rahm","schmand","crème","creme","ei","eier","hefe","germ","blätterteig","pizzateig","spätzle","gnocchi","schupfnudel","tofu","hummus"] },
+      { id: "fleisch",   label: "Fleisch, Fisch & Veggie", icon: "🥩", keywords: ["fleisch","huhn","hühner","hähnchen","pute","rind","schwein","faschiertes","hackfleisch","steak","schnitzel","wurst","schinken","speck","salami","leberkäse","frankfurter","würstel","fisch","lachs","forelle","garnelen","thunfisch","veggie","bratwurst"] },
+      { id: "vorrat",    label: "Vorrat & Konserven",      icon: "🥫", keywords: ["nudel","pasta","spaghetti","penne","reis","risotto","mehl","zucker","salz","pfeffer","gewürz","öl","olivenöl","essig","tomatenmark","passata","pesto","sauce","soße","ketchup","senf","mayo","suppe","brühe","müsli","haferflocken","cornflakes","marmelade","honig","nutella","kaffee","tee","kakao","backpulver","vanillezucker","bohne","linse","kichererbse","mais","dose","nüsse","mandel","walnuss","rosinen","paniermehl"] },
+      { id: "tiefkuehl", label: "Tiefkühl",                icon: "❄️", keywords: ["tiefkühl","tk","eis","pizza","pommes","fischstäbchen","erbsen","spinat tk","beeren tk","tk-","frost","gemüsemischung"] },
+      { id: "getraenke", label: "Getränke",                icon: "🥤", keywords: ["wasser","mineral","saft","apfelsaft","orangensaft","cola","limo","eistee","sirup","bier","wein","prosecco","sekt","energydrink","alkoholfrei","spritzer","soda"] },
+      { id: "snacks",    label: "Snacks & Süßes",          icon: "🍫", keywords: ["schokolade","chips","keks","kekse","gummibär","haribo","salzstangen","popcorn","riegel","süß","knabber","erdnuss","soletti","waffel","praline"] },
+      { id: "haushalt",  label: "Haushalt & Drogerie",     icon: "🧴", keywords: ["klopapier","toilettenpapier","küchenrolle","taschentuch","taschentücher","serviette","spülmittel","geschirrspül","tabs","waschmittel","weichspüler","reiniger","putzmittel","müllsack","müllbeutel","alufolie","backpapier","frischhaltefolie","schwamm","zahnpasta","zahnbürste","shampoo","duschgel","seife","deo","creme","windel","feuchttücher","tampon","binden","batterie","kerze"] },
+      { id: "sonstiges", label: "Sonstiges",               icon: "📦", keywords: [] }
+    ];
+
+    function detectHoferCategory(text) {
+      const lower = (text || "").toLowerCase();
+      for (const cat of HOFER_CATEGORIES) {
+        if (cat.keywords.some(kw => lower.includes(kw))) return cat.id;
+      }
+      return "sonstiges";
+    }
+
+    function getCategoryMeta(catId) {
+      return HOFER_CATEGORIES.find(c => c.id === catId) || HOFER_CATEGORIES[HOFER_CATEGORIES.length - 1];
+    }
+
+    // Populate Category Select
+    const shopCatSelect = document.getElementById("shopCatSelect");
+    HOFER_CATEGORIES.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c.id;
+      opt.textContent = `${c.icon} ${c.label}`;
+      shopCatSelect.appendChild(opt);
+    });
+
+    // =========================================================================
+    // 3. APP STATE
+    // =========================================================================
+    const state = {
+      user: null,
+      activeTab: "shopping",
+      shopping: [],
+      recipes: [],
+      notes: [],
+      localEvents: [],
+      googleEvents: [],
+      mealPlanWeeks: {}, // weekKey -> { Mo: {lunch, dinner, lunchRecipeId, dinnerRecipeId}, ... }
+      recipeFilter: "all",
+      recipeSearch: "",
+      noteSearch: "",
+      calView: "month", // 'day' | 'week' | 'month'
+      calCursor: new Date(),
+      calSelectedDate: toYMD(new Date()),
+      mealWeekOffset: 0,
+      activeRecipeDetailId: null,
+      unsubscribers: [],
+      // Google Calendar Sync state
+      gcal: {
+        clientId: localStorage.getItem("uz_gcal_client_id") || DEFAULT_GCAL_CLIENT_ID,
+        calendarId: localStorage.getItem("uz_gcal_cal_id") || "",
+        calendarName: localStorage.getItem("uz_gcal_cal_name") || "",
+        connectedBefore: localStorage.getItem("uz_gcal_connected") === "1",
+        autoSyncOpen: localStorage.getItem("uz_gcal_auto_open") !== "0",
+        autoSyncResume: localStorage.getItem("uz_gcal_auto_resume") !== "0",
+        accessToken: null,
+        tokenExpiresAt: 0,
+        calendars: [],
+        lastSync: null,
+        syncing: false,
+        tokenClient: null
+      }
+    };
+
+    // =========================================================================
+    // 4. HELPERS (Datum, Sicherheit, Toast)
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function toYMD(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseYMD(ymd) {
+      const [y, m, d] = ymd.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(ymd, delta) {
+      const d = parseYMD(ymd);
+      d.setDate(d.getDate() + delta);
+      return toYMD(d);
+    }
+
+    function toLocalRFC3339(ymd, hm) {
+      const [y, m, d] = ymd.split("-").map(Number);
+      const [hh, mm] = (hm || "09:00").split(":").map(Number);
+      const dt = new Date(y, m - 1, d, hh, mm, 0);
+      const tzMin = -dt.getTimezoneOffset();
+      const sign = tzMin >= 0 ? "+" : "-";
+      const absMin = Math.abs(tzMin);
+      const offH = String(Math.floor(absMin / 60)).padStart(2, "0");
+      const offM = String(absMin % 60).padStart(2, "0");
+      return `${ymd}T${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")}:00${sign}${offH}:${offM}`;
+    }
+
+    function formatTimeHM(iso) {
+      if (!iso || !iso.includes("T")) return "Ganztägig";
+      const d = new Date(iso);
+      return d.toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function getMondayOfDate(date) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const day = d.getDay(); // 0=So..6=Sa
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function getISOWeekKey(date) {
+      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2700);
+    }
+
+    function openSheet(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeAllSheets() {
+      document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open"));
+    }
+
+    document.querySelectorAll(".sheet-backdrop").forEach(backdrop => {
+      backdrop.addEventListener("click", e => {
+        if (e.target === backdrop) closeAllSheets();
+      });
+    });
+    document.querySelectorAll("[data-close-sheet]").forEach(btn => {
+      btn.addEventListener("click", closeAllSheets);
+    });
+
+    // Online / Offline indicator
+    function updateConnectivityUI() {
+      const dot = document.getElementById("fbStatusDot");
+      const txt = document.getElementById("fbStatusText");
+      if (!navigator.onLine) {
+        dot.className = "dot offline";
+        txt.textContent = "Offline (speichert lokal)";
+      } else if (state.gcal.syncing) {
+        dot.className = "dot syncing";
+        txt.textContent = "Synchronisiere Kalender…";
+      } else {
+        dot.className = "dot";
+        txt.textContent = "Live synchronisiert";
+      }
+    }
+    window.addEventListener("online", updateConnectivityUI);
+    window.addEventListener("offline", updateConnectivityUI);
+
+    // =========================================================================
+    // 5. FIREBASE AUTHENTICATION & FIRESTORE REAL-TIME LISTENERS
+    // =========================================================================
+    const authScreen = document.getElementById("authScreen");
+    const deniedScreen = document.getElementById("deniedScreen");
+    const appShell = document.getElementById("appShell");
+    const authErrorBox = document.getElementById("authErrorBox");
+
+    getRedirectResult(auth).catch(err => {
+      if (err && err.code) {
+        authErrorBox.textContent = "Anmeldung fehlgeschlagen: " + err.message;
+        authErrorBox.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("btnGoogleLogin").addEventListener("click", async () => {
+      authErrorBox.classList.add("hidden");
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        if (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment") {
+          try {
+            await signInWithRedirect(auth, provider);
+          } catch (e2) {
+            authErrorBox.textContent = "Fehler beim Anmelden: " + e2.message;
+            authErrorBox.classList.remove("hidden");
+          }
+        } else if (err.code !== "auth/popup-closed-by-user") {
+          authErrorBox.textContent = "Anmeldung nicht möglich (" + err.code + "). Prüfe, ob deine Domain in Firebase autorisiert ist.";
+          authErrorBox.classList.remove("hidden");
+        }
+      }
+    });
+
+    async function doLogout() {
+      stopFirestoreListeners();
+      closeAllSheets();
+      await signOut(auth);
+      showToast("Erfolgreich abgemeldet");
+    }
+
+    document.getElementById("btnLogout").addEventListener("click", doLogout);
+    document.getElementById("btnDeniedLogout").addEventListener("click", doLogout);
+
+    function stopFirestoreListeners() {
+      state.unsubscribers.forEach(u => { try { u(); } catch (_) {} });
+      state.unsubscribers = [];
+    }
+
+    function handleFirestoreError(err) {
+      console.error("Firestore error:", err);
+      if (err.code === "permission-denied") {
+        stopFirestoreListeners();
+        appShell.classList.add("hidden");
+        authScreen.classList.add("hidden");
+        document.getElementById("deniedEmail").textContent = state.user?.email || "";
+        deniedScreen.classList.remove("hidden");
+      } else {
+        showToast("Sync-Hinweis: " + err.message);
+      }
+    }
+
+    function startFirestoreListeners() {
+      stopFirestoreListeners();
+
+      // 1. Shopping List
+      state.unsubscribers.push(
+        onSnapshot(collection(db, "shopping"), snap => {
+          state.shopping = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderShopping();
+        }, handleFirestoreError)
+      );
+
+      // 2. Recipes
+      state.unsubscribers.push(
+        onSnapshot(collection(db, "recipes"), snap => {
+          state.recipes = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+          renderRecipes();
+          if (state.activeRecipeDetailId) {
+            const exists = state.recipes.find(r => r.id === state.activeRecipeDetailId);
+            if (exists) openRecipeDetail(exists.id, false);
+          }
+        }, handleFirestoreError)
+      );
+
+      // 3. Meal Plan
+      state.unsubscribers.push(
+        onSnapshot(collection(db, "mealplan"), snap => {
+          const map = {};
+          snap.docs.forEach(d => { map[d.id] = d.data(); });
+          state.mealPlanWeeks = map;
+          renderMealPlan();
+        }, handleFirestoreError)
+      );
+
+      // 4. Notes
+      state.unsubscribers.push(
+        onSnapshot(collection(db, "notes"), snap => {
+          state.notes = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => {
+              if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
+              return (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0);
+            });
+          renderNotes();
+        }, handleFirestoreError)
+      );
+
+      // 5. Local Family Events
+      state.unsubscribers.push(
+        onSnapshot(collection(db, "events"), snap => {
+          state.localEvents = snap.docs.map(d => ({
+            id: d.id,
+            source: "local",
+            ...d.data()
+          }));
+          renderCalendar();
+        }, handleFirestoreError)
+      );
+    }
+
+    onAuthStateChanged(auth, user => {
+      state.user = user;
+      if (user) {
+        authScreen.classList.add("hidden");
+        deniedScreen.classList.add("hidden");
+        appShell.classList.remove("hidden");
+
+        // Avatar & Account Sheet
+        const avatarBtn = document.getElementById("btnOpenAccount");
+        if (user.photoURL) {
+          avatarBtn.innerHTML = `<img src="${escapeHtml(user.photoURL)}" alt="Profil" referrerpolicy="no-referrer" />`;
+        } else {
+          avatarBtn.textContent = (user.displayName || user.email || "U")[0].toUpperCase();
+        }
+        document.getElementById("accName").textContent = user.displayName || "Familienmitglied";
+        document.getElementById("accEmail").textContent = user.email || "";
+
+        startFirestoreListeners();
+        updateConnectivityUI();
+        initGoogleCalendarUI();
+
+        // Auto-Sync Google Calendar on App Open (silent attempt if connected before)
+        if (state.gcal.connectedBefore && state.gcal.autoSyncOpen) {
+          setTimeout(() => requestGcalToken({ silent: true }), 700);
+        }
+      } else {
+        stopFirestoreListeners();
+        appShell.classList.add("hidden");
+        deniedScreen.classList.add("hidden");
+        authScreen.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("btnOpenAccount").addEventListener("click", () => openSheet("sheetAccount"));
+
+    // =========================================================================
+    // 6. NAVIGATION TABS
+    // =========================================================================
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        state.activeTab = tab;
+        document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".tab-view").forEach(v => v.classList.toggle("active", v.id === `tab-${tab}`));
+        window.scrollTo({ top: 0, behavior: "instant" });
+      });
+    });
+
+    // =========================================================================
+    // 7. TAB 1: EINKAUFSLISTE (HOFER-LAUFWEG + FORTSCHRITTSBALKEN)
+    // =========================================================================
+    function renderShopping() {
+      const items = state.shopping;
+      const total = items.length;
+      const checked = items.filter(i => i.checked).length;
+      const open = total - checked;
+      const pct = total === 0 ? 0 : Math.round((checked / total) * 100);
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statChecked").textContent = checked;
+      document.getElementById("statOpen").textContent = open;
+      document.getElementById("shopPct").textContent = pct + "%";
+      document.getElementById("shopProgressFill").style.width = pct + "%";
+
+      const hero = document.getElementById("shopProgressCard");
+      const headline = document.getElementById("shopHeadline");
+      const clearBtn = document.getElementById("btnClearChecked");
+
+      if (total > 0 && checked === total) {
+        hero.classList.add("complete");
+        headline.textContent = "🎉 Alles im Wagen!";
+      } else {
+        hero.classList.remove("complete");
+        headline.textContent = total === 0
+          ? "Liste ist leer"
+          : open === 1 ? "Noch 1 Artikel offen" : `Noch ${open} Artikel offen`;
+      }
+
+      clearBtn.classList.toggle("hidden", checked === 0);
+
+      const container = document.getElementById("shoppingListContainer");
+      if (total === 0) {
+        container.innerHTML = `
+          <div class="bento-card empty-state">
+            <div class="emoji">🛒</div>
+            <h3>Alles eingekauft!</h3>
+            <p>Füge oben Artikel hinzu – sie werden automatisch nach dem Hofer-Laufweg einsortiert und live mit deiner Familie geteilt.</p>
+          </div>`;
+        return;
+      }
+
+      // Group by Hofer order
+      let html = "";
+      HOFER_CATEGORIES.forEach(cat => {
+        const catItems = items
+          .filter(i => (i.category || "sonstiges") === cat.id)
+          .sort((a, b) => {
+            if (Boolean(a.checked) !== Boolean(b.checked)) return a.checked ? 1 : -1;
+            return (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0);
+          });
+
+        if (catItems.length === 0) return;
+
+        const openInCat = catItems.filter(i => !i.checked).length;
+        html += `
+          <div class="bento-card hofer-cat-card">
+            <div class="hofer-cat-header">
+              <div class="hofer-cat-title"><span>${cat.icon}</span><span>${escapeHtml(cat.label)}</span></div>
+              <span class="cat-count">${openInCat}/${catItems.length}</span>
+            </div>
+            ${catItems.map(item => `
+              <div class="shop-item ${item.checked ? "checked" : ""}" data-shop-id="${escapeHtml(item.id)}">
+                <button class="shop-check" data-action="toggle" type="button" aria-label="Abhaken">${item.checked ? "✓" : ""}</button>
+                <div class="shop-info" data-action="toggle">
+                  <div class="shop-name">${escapeHtml(item.name)}</div>
+                  ${item.qty || item.addedBy ? `<div class="shop-meta">${item.qty ? `<strong>${escapeHtml(item.qty)}</strong>` : ""}${item.qty && item.addedBy ? " · " : ""}${item.addedBy ? escapeHtml(item.addedBy) : ""}</div>` : ""}
+                </div>
+                <button class="shop-del" data-action="delete" type="button" aria-label="Löschen">✕</button>
+              </div>
+            `).join("")}
+          </div>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    document.getElementById("quickAddForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const nameEl = document.getElementById("shopItemInput");
+      const qtyEl = document.getElementById("shopQtyInput");
+      const name = nameEl.value.trim();
+      if (!name) return;
+
+      const selectedCat = shopCatSelect.value;
+      const category = selectedCat === "auto" ? detectHoferCategory(name) : selectedCat;
+      const qty = qtyEl.value.trim();
+      const addedBy = (state.user?.displayName || "").split(" ")[0] || "";
+
+      nameEl.value = "";
+      qtyEl.value = "";
+      shopCatSelect.value = "auto";
+
+      try {
+        await addDoc(collection(db, "shopping"), {
+          name,
+          qty,
+          category,
+          checked: false,
+          addedBy,
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        showToast("Fehler beim Speichern: " + err.message);
+      }
+    });
+
+    document.getElementById("shoppingListContainer").addEventListener("click", async e => {
+      const actionEl = e.target.closest("[data-action]");
+      if (!actionEl) return;
+      const row = actionEl.closest("[data-shop-id]");
+      if (!row) return;
+      const id = row.dataset.shopId;
+      const item = state.shopping.find(i => i.id === id);
+      if (!item) return;
+
+      if (actionEl.dataset.action === "toggle") {
+        try {
+          await updateDoc(doc(db, "shopping", id), { checked: !item.checked });
+        } catch (err) {
+          showToast("Fehler: " + err.message);
+        }
+      } else if (actionEl.dataset.action === "delete") {
+        try {
+          await deleteDoc(doc(db, "shopping", id));
+        } catch (err) {
+          showToast("Fehler: " + err.message);
+        }
+      }
+    });
+
+    document.getElementById("btnClearChecked").addEventListener("click", async () => {
+      const checkedItems = state.shopping.filter(i => i.checked);
+      if (!checkedItems.length) return;
+      try {
+        const batch = writeBatch(db);
+        checkedItems.forEach(i => batch.delete(doc(db, "shopping", i.id)));
+        await batch.commit();
+        showToast(`${checkedItems.length} abgehakte Artikel entfernt`);
+      } catch (err) {
+        showToast("Fehler beim Aufräumen: " + err.message);
+      }
+    });
+
+    // =========================================================================
+    // 8. TAB 2: KALENDER + 2-WEGE GOOGLE CALENDAR SYNC + AUTO-SYNC
+    // =========================================================================
+    function initGoogleCalendarUI() {
+      document.getElementById("gcalClientIdInput").value = state.gcal.clientId;
+      document.getElementById("toggleAutoSyncOpen").checked = state.gcal.autoSyncOpen;
+      document.getElementById("toggleAutoSyncResume").checked = state.gcal.autoSyncResume;
+      updateGcalBars();
+      renderCalendar();
+    }
+
+    function updateGcalBars() {
+      const barTitle = document.getElementById("gcalBarTitle");
+      const barSub = document.getElementById("gcalBarSub");
+      const modalStatus = document.getElementById("gcalModalStatus");
+      const modalSub = document.getElementById("gcalModalSub");
+      const disconnectBtn = document.getElementById("btnDisconnectGcal");
+      const connectBtn = document.getElementById("btnConnectGcal");
+      const pickerWrap = document.getElementById("gcalCalPickerWrap");
+      const syncBtn = document.getElementById("btnGcalSync");
+
+      syncBtn.classList.toggle("spin", state.gcal.syncing);
+
+      const hasToken = Boolean(state.gcal.accessToken && Date.now() < state.gcal.tokenExpiresAt);
+      if (hasToken) {
+        const calLabel = state.gcal.calendarName || "Google Kalender";
+        const lastStr = state.gcal.lastSync
+          ? `Zuletzt: ${state.gcal.lastSync.toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" })}`
+          : "Verbunden (2-Wege-Sync)";
+        barTitle.textContent = calLabel;
+        barSub.textContent = state.gcal.syncing ? "Synchronisiere…" : lastStr;
+        modalStatus.textContent = `Verbunden: ${calLabel}`;
+        modalSub.textContent = "Termine werden in beide Richtungen direkt mit diesem Google Kalender abgeglichen.";
+        disconnectBtn.classList.remove("hidden");
+        connectBtn.textContent = "Konto / Rechte erneuern";
+        if (state.gcal.calendars.length) pickerWrap.classList.remove("hidden");
+        document.getElementById("gcalReconnectBanner").classList.add("hidden");
+      } else if (state.gcal.connectedBefore) {
+        barTitle.textContent = state.gcal.calendarName || "Google Kalender";
+        barSub.textContent = "Tippe auf 🔄 zum Aktualisieren";
+        modalStatus.textContent = "Sitzung abgelaufen";
+        modalSub.textContent = "Google lässt Browser-Sitzungen ca. 1 Stunde aktiv. Tippe zum Aktualisieren ohne Passwort.";
+        disconnectBtn.classList.remove("hidden");
+        connectBtn.textContent = "Jetzt wieder verbinden";
+      } else {
+        barTitle.textContent = "Google Kalender nicht verbunden";
+        barSub.textContent = "Tippe auf ⚙️ für 2-Wege-Familienkalender";
+        modalStatus.textContent = "Noch nicht verbunden";
+        modalSub.textContent = "Verbinde dein Google-Konto, um euren gemeinsamen Familienkalender auszuwählen.";
+        disconnectBtn.classList.add("hidden");
+        connectBtn.textContent = "Mit Google Kalender verbinden";
+        pickerWrap.classList.add("hidden");
+      }
+      updateConnectivityUI();
+    }
+
+    function ensureGisClient() {
+      if (!window.google?.accounts?.oauth2) {
+        return false;
+      }
+      const clientId = (document.getElementById("gcalClientIdInput").value || state.gcal.clientId).trim();
+      state.gcal.clientId = clientId;
+      localStorage.setItem("uz_gcal_client_id", clientId);
+
+      state.gcal.tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: GCAL_SCOPE,
+        callback: async resp => {
+          if (resp.error) {
+            if (state.gcal.lastRequestSilent) {
+              document.getElementById("gcalReconnectBanner").classList.remove("hidden");
+            } else {
+              showToast("Google-Verbindung abgebrochen (" + resp.error + ")");
+            }
+            return;
+          }
+          state.gcal.accessToken = resp.access_token;
+          state.gcal.tokenExpiresAt = Date.now() + ((resp.expires_in || 3500) * 1000) - 60000;
+          state.gcal.connectedBefore = true;
+          localStorage.setItem("uz_gcal_connected", "1");
+          document.getElementById("gcalReconnectBanner").classList.add("hidden");
+          await fetchGoogleCalendarList();
+          await syncGoogleEvents();
+        }
+      });
+      return true;
+    }
+
+    function requestGcalToken({ silent = false } = {}) {
+      if (!ensureGisClient()) {
+        if (!silent) showToast("Google-Dienst lädt noch – bitte in 2 Sekunden erneut tippen.");
+        return;
+      }
+      state.gcal.lastRequestSilent = silent;
+      const hint = state.user?.email || undefined;
+      try {
+        state.gcal.tokenClient.requestAccessToken({
+          prompt: silent ? "" : "consent",
+          hint
+        });
+      } catch (err) {
+        if (!silent) showToast("Konnte Google-Login nicht starten.");
+      }
+    }
+
+    async function gcalFetch(path, options = {}) {
+      if (!state.gcal.accessToken || Date.now() >= state.gcal.tokenExpiresAt) {
+        throw new Error("TOKEN_EXPIRED");
+      }
+      const res = await fetch(`https://www.googleapis.com/calendar/v3${path}`, {
+        ...options,
+        headers: {
+          Authorization: `Bearer ${state.gcal.accessToken}`,
+          "Content-Type": "application/json",
+          ...(options.headers || {})
+        }
+      });
+      if (res.status === 401) {
+        state.gcal.accessToken = null;
+        document.getElementById("gcalReconnectBanner").classList.remove("hidden");
+        throw new Error("TOKEN_EXPIRED");
+      }
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Google API ${res.status}: ${errText.slice(0, 120)}`);
+      }
+      if (res.status === 204) return null;
+      return res.json();
+    }
+
+    async function fetchGoogleCalendarList() {
+      try {
+        const data = await gcalFetch("/users/me/calendarList");
+        const items = (data.items || []).filter(c => c.accessRole !== "freeBusyReader");
+        state.gcal.calendars = items;
+
+        const sel = document.getElementById("gcalCalendarSelect");
+        sel.innerHTML = items.map(c => {
+          const roleNote = c.accessRole === "reader" ? " (nur lesen)" : "";
+          const name = (c.summaryOverride || c.summary || c.id) + roleNote;
+          return `<option value="${escapeHtml(c.id)}">${escapeHtml(name)}</option>`;
+        }).join("");
+
+        // Restore previously chosen calendar, or auto-pick a "Familie" calendar, or primary
+        let chosen = items.find(c => c.id === state.gcal.calendarId);
+        if (!chosen) {
+          chosen = items.find(c => /famil/i.test(c.summaryOverride || c.summary || "")) || items.find(c => c.primary) || items[0];
+        }
+        if (chosen) {
+          state.gcal.calendarId = chosen.id;
+          state.gcal.calendarName = chosen.summaryOverride || chosen.summary || "Kalender";
+          sel.value = chosen.id;
+          localStorage.setItem("uz_gcal_cal_id", state.gcal.calendarId);
+          localStorage.setItem("uz_gcal_cal_name", state.gcal.calendarName);
+        }
+        document.getElementById("gcalCalPickerWrap").classList.remove("hidden");
+        updateGcalBars();
+      } catch (err) {
+        if (err.message !== "TOKEN_EXPIRED") showToast("Kalenderliste konnte nicht geladen werden.");
+      }
+    }
+
+    async function syncGoogleEvents(silentToast = false) {
+      if (!state.gcal.calendarId || !state.gcal.accessToken) return;
+      state.gcal.syncing = true;
+      updateGcalBars();
+      try {
+        // Fetch range: 2 months back to 6 months forward around cursor
+        const base = state.calCursor;
+        const timeMin = new Date(base.getFullYear(), base.getMonth() - 2, 1).toISOString();
+        const timeMax = new Date(base.getFullYear(), base.getMonth() + 6, 0).toISOString();
+        const params = new URLSearchParams({
+          timeMin,
+          timeMax,
+          singleEvents: "true",
+          orderBy: "startTime",
+          maxResults: "400"
+        });
+        const calIdEnc = encodeURIComponent(state.gcal.calendarId);
+        const data = await gcalFetch(`/calendars/${calIdEnc}/events?${params.toString()}`);
+        state.googleEvents = (data.items || [])
+          .filter(ev => ev.status !== "cancelled")
+          .map(ev => {
+            const isAllDay = Boolean(ev.start?.date && !ev.start?.dateTime);
+            const startDate = isAllDay ? ev.start.date : toYMD(new Date(ev.start.dateTime));
+            // Google all-day end.date is exclusive; subtract 1 day for display
+            let endDate = startDate;
+            if (isAllDay && ev.end?.date) {
+              endDate = addDays(ev.end.date, -1);
+              if (endDate < startDate) endDate = startDate;
+            } else if (ev.end?.dateTime) {
+              endDate = toYMD(new Date(ev.end.dateTime));
+            }
+            return {
+              id: ev.id,
+              source: "google",
+              title: ev.summary || "(Ohne Titel)",
+              allDay: isAllDay,
+              date: startDate,
+              endDate,
+              startTime: isAllDay ? "" : formatTimeHM(ev.start.dateTime),
+              endTime: isAllDay ? "" : formatTimeHM(ev.end?.dateTime),
+              location: ev.location || "",
+              notes: ev.description || ""
+            };
+          });
+        state.gcal.lastSync = new Date();
+        renderCalendar();
+        if (!silentToast) showToast("Google Kalender synchronisiert ✓");
+      } catch (err) {
+        if (err.message === "TOKEN_EXPIRED") {
+          document.getElementById("gcalReconnectBanner").classList.remove("hidden");
+        } else {
+          showToast("Kalender-Sync fehlgeschlagen");
+          console.error(err);
+        }
+      } finally {
+        state.gcal.syncing = false;
+        updateGcalBars();
+      }
+    }
+
+    // Auto-Sync on app return (60s cooldown)
+    let lastResumeSyncTs = 0;
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && state.user && state.gcal.autoSyncResume && state.gcal.connectedBefore) {
+        const now = Date.now();
+        if (now - lastResumeSyncTs > 60000) {
+          lastResumeSyncTs = now;
+          if (state.gcal.accessToken && now < state.gcal.tokenExpiresAt) {
+            syncGoogleEvents(true);
+          } else {
+            requestGcalToken({ silent: true });
+          }
+        }
+      }
+    });
+
+    // Settings Controls
+    document.getElementById("btnGcalSettings").addEventListener("click", () => openSheet("sheetGcal"));
+    document.getElementById("btnConnectGcal").addEventListener("click", () => requestGcalToken({ silent: false }));
+    document.getElementById("btnGcalQuickReconnect").addEventListener("click", () => requestGcalToken({ silent: false }));
+    document.getElementById("btnGcalSync").addEventListener("click", () => {
+      if (state.gcal.accessToken && Date.now() < state.gcal.tokenExpiresAt) {
+        syncGoogleEvents(false);
+      } else {
+        requestGcalToken({ silent: false });
+      }
+    });
+
+    document.getElementById("gcalCalendarSelect").addEventListener("change", async e => {
+      const id = e.target.value;
+      const found = state.gcal.calendars.find(c => c.id === id);
+      state.gcal.calendarId = id;
+      state.gcal.calendarName = found ? (found.summaryOverride || found.summary) : "Kalender";
+      localStorage.setItem("uz_gcal_cal_id", state.gcal.calendarId);
+      localStorage.setItem("uz_gcal_cal_name", state.gcal.calendarName);
+      updateGcalBars();
+      await syncGoogleEvents(false);
+    });
+
+    document.getElementById("btnDisconnectGcal").addEventListener("click", () => {
+      state.gcal.accessToken = null;
+      state.gcal.tokenExpiresAt = 0;
+      state.gcal.connectedBefore = false;
+      state.googleEvents = [];
+      localStorage.removeItem("uz_gcal_connected");
+      updateGcalBars();
+      renderCalendar();
+      showToast("Google Kalender getrennt");
+    });
+
+    document.getElementById("toggleAutoSyncOpen").addEventListener("change", e => {
+      state.gcal.autoSyncOpen = e.target.checked;
+      localStorage.setItem("uz_gcal_auto_open", e.target.checked ? "1" : "0");
+    });
+    document.getElementById("toggleAutoSyncResume").addEventListener("change", e => {
+      state.gcal.autoSyncResume = e.target.checked;
+      localStorage.setItem("uz_gcal_auto_resume", e.target.checked ? "1" : "0");
+    });
+    document.getElementById("gcalClientIdInput").addEventListener("change", e => {
+      state.gcal.clientId = e.target.value.trim() || DEFAULT_GCAL_CLIENT_ID;
+      localStorage.setItem("uz_gcal_client_id", state.gcal.clientId);
+    });
+
+    // Combine Google + Local Events
+    function getAllEvents() {
+      return [...state.googleEvents, ...state.localEvents];
+    }
+
+    function getEventsForDate(ymd) {
+      return getAllEvents()
+        .filter(ev => ymd >= ev.date && ymd <= (ev.endDate || ev.date))
+        .sort((a, b) => {
+          if (Boolean(a.allDay) !== Boolean(b.allDay)) return a.allDay ? -1 : 1;
+          return (a.startTime || "").localeCompare(b.startTime || "");
+        });
+    }
+
+    function renderEventCardHtml(ev) {
+      const isG = ev.source === "google";
+      const timeStr = ev.allDay ? "Ganztägig" : `${ev.startTime || ""}${ev.endTime ? " – " + ev.endTime : ""}`;
+      return `
+        <div class="event-card" data-ev-id="${escapeHtml(ev.id)}" data-ev-source="${ev.source}">
+          <div class="event-accent ${isG ? "google" : ""}"></div>
+          <div style="flex:1; min-width:0;">
+            <div class="event-time">
+              ${isG ? `<span class="g-badge-mini">G</span>` : `<span>🏡</span>`}
+              <span>${escapeHtml(timeStr)}</span>
+            </div>
+            <div class="event-title">${escapeHtml(ev.title)}</div>
+            ${ev.location ? `<div class="event-loc">📍 ${escapeHtml(ev.location)}</div>` : ""}
+            ${ev.notes ? `<div class="event-loc">${escapeHtml(ev.notes.slice(0, 90))}${ev.notes.length > 90 ? "…" : ""}</div>` : ""}
+          </div>
+        </div>`;
+    }
+
+    function renderCalendar() {
+      const container = document.getElementById("calendarContainer");
+      const label = document.getElementById("calPeriodLabel");
+      const todayYMD = toYMD(new Date());
+      const cur = state.calCursor;
+
+      // Highlight active view pill
+      document.querySelectorAll("[data-cal-view]").forEach(b => {
+        b.classList.toggle("active", b.dataset.calView === state.calView);
+      });
+
+      if (state.calView === "day") {
+        const selDate = parseYMD(state.calSelectedDate);
+        label.textContent = selDate.toLocaleDateString("de-AT", { weekday: "short", day: "numeric", month: "long" });
+        const dayEvs = getEventsForDate(state.calSelectedDate);
+
+        if (!dayEvs.length) {
+          container.innerHTML = `
+            <div class="bento-card empty-state">
+              <div class="emoji">☀️</div>
+              <h3>Keine Termine</h3>
+              <p>Für ${selDate.toLocaleDateString("de-AT", { weekday: "long", day: "numeric", month: "long" })} steht noch nichts im Kalender.</p>
+              <button class="btn btn-primary btn-sm" id="btnQuickNewEvDay" type="button">＋ Termin eintragen</button>
+            </div>`;
+          document.getElementById("btnQuickNewEvDay")?.addEventListener("click", () => openEventSheet(null, state.calSelectedDate));
+          return;
+        }
+        container.innerHTML = dayEvs.map(renderEventCardHtml).join("");
+        return;
+      }
+
+      if (state.calView === "week") {
+        const mon = getMondayOfDate(parseYMD(state.calSelectedDate));
+        const sun = new Date(mon);
+        sun.setDate(mon.getDate() + 6);
+        label.textContent = `${mon.getDate()}.${mon.getMonth()+1}. – ${sun.getDate()}.${sun.getMonth()+1}.${sun.getFullYear()}`;
+
+        const wdNames = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+        let stripHtml = `<div class="week-strip">`;
+        let blocksHtml = "";
+
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(mon);
+          d.setDate(mon.getDate() + i);
+          const ymd = toYMD(d);
+          const evs = getEventsForDate(ymd);
+          const isToday = ymd === todayYMD;
+          const isSel = ymd === state.calSelectedDate;
+          const dots = evs.slice(0, 3).map(ev => `<span class="ev-dot ${ev.source === "local" ? "local" : ""}"></span>`).join("");
+
+          stripHtml += `
+            <button class="week-day-pill ${isToday ? "today" : ""} ${isSel ? "selected" : ""}" data-pick-date="${ymd}" type="button">
+              <span>${wdNames[i]}</span>
+              <span>${d.getDate()}</span>
+              <div class="dot-row">${dots}</div>
+            </button>`;
+
+          blocksHtml += `
+            <div class="section-title-row">
+              <h3 class="section-title">${d.toLocaleDateString("de-AT", { weekday: "long", day: "numeric", month: "short" })}${isToday ? " · Heute" : ""}</h3>
+              <button class="btn btn-soft btn-sm" data-add-on-date="${ymd}" type="button">＋</button>
+            </div>
+            ${evs.length
+              ? evs.map(renderEventCardHtml).join("")
+              : `<div style="font-size:13px; color:var(--text-light); padding:2px 4px 8px;">Keine Termine</div>`}`;
+        }
+        stripHtml += `</div>`;
+        container.innerHTML = stripHtml + blocksHtml;
+        return;
+      }
+
+      // MONTH VIEW
+      const year = cur.getFullYear();
+      const month = cur.getMonth();
+      label.textContent = cur.toLocaleDateString("de-AT", { month: "long", year: "numeric" });
+
+      const firstDay = new Date(year, month, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+      const startDate = new Date(year, month, 1 - startOffset);
+
+      let cellsHtml = "";
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(startDate);
+        d.setDate(startDate.getDate() + i);
+        const ymd = toYMD(d);
+        const inMonth = d.getMonth() === month;
+        const isToday = ymd === todayYMD;
+        const isSel = ymd === state.calSelectedDate;
+        const evs = getEventsForDate(ymd);
+        const dots = evs.slice(0, 3).map(ev => `<span class="ev-dot ${ev.source === "local" ? "local" : ""}"></span>`).join("");
+
+        cellsHtml += `
+          <button class="month-cell ${inMonth ? "" : "other-month"} ${isToday ? "today" : ""} ${isSel ? "selected" : ""}" data-pick-date="${ymd}" type="button">
+            <span>${d.getDate()}</span>
+            <div class="dot-row">${dots}</div>
+          </button>`;
+      }
+
+      const selDateObj = parseYMD(state.calSelectedDate);
+      const selEvs = getEventsForDate(state.calSelectedDate);
+
+      container.innerHTML = `
+        <div class="bento-card" style="padding:14px 10px;">
+          <div class="month-grid-head">
+            <div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div>
+          </div>
+          <div class="month-grid">${cellsHtml}</div>
+        </div>
+        <div class="section-title-row">
+          <h3 class="section-title">${selDateObj.toLocaleDateString("de-AT", { weekday: "long", day: "numeric", month: "long" })}</h3>
+          <button class="btn btn-soft btn-sm" data-add-on-date="${state.calSelectedDate}" type="button">＋ Termin</button>
+        </div>
+        ${selEvs.length
+          ? selEvs.map(renderEventCardHtml).join("")
+          : `<div class="bento-card" style="text-align:center; color:var(--text-muted); font-size:13.5px; padding:20px;">Keine Termine an diesem Tag</div>`}`;
+    }
+
+    // Calendar Navigation & Interactions
+    document.querySelectorAll("[data-cal-view]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.calView = btn.dataset.calView;
+        renderCalendar();
+      });
+    });
+
+    document.getElementById("btnCalPrev").addEventListener("click", () => {
+      if (state.calView === "day") {
+        state.calSelectedDate = addDays(state.calSelectedDate, -1);
+        state.calCursor = parseYMD(state.calSelectedDate);
+      } else if (state.calView === "week") {
+        state.calSelectedDate = addDays(state.calSelectedDate, -7);
+        state.calCursor = parseYMD(state.calSelectedDate);
+      } else {
+        state.calCursor = new Date(state.calCursor.getFullYear(), state.calCursor.getMonth() - 1, 1);
+      }
+      renderCalendar();
+    });
+
+    document.getElementById("btnCalNext").addEventListener("click", () => {
+      if (state.calView === "day") {
+        state.calSelectedDate = addDays(state.calSelectedDate, 1);
+        state.calCursor = parseYMD(state.calSelectedDate);
+      } else if (state.calView === "week") {
+        state.calSelectedDate = addDays(state.calSelectedDate, 7);
+        state.calCursor = parseYMD(state.calSelectedDate);
+      } else {
+        state.calCursor = new Date(state.calCursor.getFullYear(), state.calCursor.getMonth() + 1, 1);
+      }
+      renderCalendar();
+    });
+
+    document.getElementById("btnCalToday").addEventListener("click", () => {
+      const now = new Date();
+      state.calCursor = now;
+      state.calSelectedDate = toYMD(now);
+      renderCalendar();
+    });
+
+    document.getElementById("btnAddEvent").addEventListener("click", () => openEventSheet(null, state.calSelectedDate));
+
+    document.getElementById("calendarContainer").addEventListener("click", e => {
+      const pickBtn = e.target.closest("[data-pick-date]");
+      if (pickBtn) {
+        state.calSelectedDate = pickBtn.dataset.pickDate;
+        state.calCursor = parseYMD(state.calSelectedDate);
+        renderCalendar();
+        return;
+      }
+      const addBtn = e.target.closest("[data-add-on-date]");
+      if (addBtn) {
+        openEventSheet(null, addBtn.dataset.addOnDate);
+        return;
+      }
+      const evCard = e.target.closest("[data-ev-id]");
+      if (evCard) {
+        const id = evCard.dataset.evId;
+        const src = evCard.dataset.evSource;
+        const ev = (src === "google" ? state.googleEvents : state.localEvents).find(x => x.id === id);
+        if (ev) openEventSheet(ev);
+      }
+    });
+
+    // Event Add/Edit Sheet
+    const evAllDayEl = document.getElementById("evAllDay");
+    function toggleEventTimeInputs() {
+      document.getElementById("evTimeRow").classList.toggle("hidden", evAllDayEl.checked);
+    }
+    evAllDayEl.addEventListener("change", toggleEventTimeInputs);
+
+    function openEventSheet(ev = null, defaultDate = state.calSelectedDate) {
+      document.getElementById("eventSheetTitle").textContent = ev ? "Termin bearbeiten" : "Neuer Termin";
+      document.getElementById("evEditId").value = ev ? ev.id : "";
+      document.getElementById("evEditSource").value = ev ? ev.source : "";
+      document.getElementById("evTitle").value = ev ? ev.title : "";
+      evAllDayEl.checked = ev ? Boolean(ev.allDay) : false;
+      document.getElementById("evDate").value = ev ? ev.date : defaultDate;
+      document.getElementById("evEndDate").value = ev ? (ev.endDate || ev.date) : defaultDate;
+      document.getElementById("evStartTime").value = ev?.startTime || "09:00";
+      document.getElementById("evEndTime").value = ev?.endTime || "10:00";
+      document.getElementById("evLocation").value = ev?.location || "";
+      document.getElementById("evNotes").value = ev?.notes || "";
+      document.getElementById("btnDeleteEvent").classList.toggle("hidden", !ev);
+      toggleEventTimeInputs();
+
+      const hasGcal = Boolean(state.gcal.accessToken && state.gcal.calendarId && Date.now() < state.gcal.tokenExpiresAt);
+      const hint = document.getElementById("evTargetHint");
+      if (ev?.source === "google" || (!ev && hasGcal)) {
+        hint.textContent = `🔵 Wird direkt in deinem Google Kalender („${state.gcal.calendarName || "Familienkalender"}“) gespeichert.`;
+      } else {
+        hint.textContent = "🏡 Wird im Familien-Speicher (Firebase) gespeichert. Verbinde Google Kalender über ⚙️ für 2-Wege-Sync.";
+      }
+      openSheet("sheetEvent");
+    }
+
+    document.getElementById("eventForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const editId = document.getElementById("evEditId").value;
+      const editSrc = document.getElementById("evEditSource").value;
+      const title = document.getElementById("evTitle").value.trim();
+      const allDay = evAllDayEl.checked;
+      const date = document.getElementById("evDate").value;
+      let endDate = document.getElementById("evEndDate").value || date;
+      if (endDate < date) endDate = date;
+      const startTime = document.getElementById("evStartTime").value || "09:00";
+      const endTime = document.getElementById("evEndTime").value || "10:00";
+      const location = document.getElementById("evLocation").value.trim();
+      const notes = document.getElementById("evNotes").value.trim();
+
+      if (!title || !date) return;
+
+      const hasGcal = Boolean(state.gcal.accessToken && state.gcal.calendarId && Date.now() < state.gcal.tokenExpiresAt);
+      const useGoogle = editId ? (editSrc === "google") : hasGcal;
+
+      try {
+        if (useGoogle) {
+          if (!hasGcal) {
+            showToast("Bitte zuerst Google Kalender kurz neu verbinden.");
+            return;
+          }
+          const payload = {
+            summary: title,
+            location,
+            description: notes,
+            start: allDay ? { date } : { dateTime: toLocalRFC3339(date, startTime) },
+            end: allDay ? { date: addDays(endDate, 1) } : { dateTime: toLocalRFC3339(endDate, endTime) }
+          };
+          const calEnc = encodeURIComponent(state.gcal.calendarId);
+          if (editId) {
+            await gcalFetch(`/calendars/${calEnc}/events/${encodeURIComponent(editId)}`, {
+              method: "PATCH",
+              body: JSON.stringify(payload)
+            });
+            showToast("Google-Termin aktualisiert ✓");
+          } else {
+            await gcalFetch(`/calendars/${calEnc}/events`, {
+              method: "POST",
+              body: JSON.stringify(payload)
+            });
+            showToast("In Google Kalender gespeichert ✓");
+          }
+          closeAllSheets();
+          await syncGoogleEvents(true);
+        } else {
+          const docData = { title, allDay, date, endDate, startTime: allDay ? "" : startTime, endTime: allDay ? "" : endTime, location, notes };
+          if (editId) {
+            await updateDoc(doc(db, "events", editId), docData);
+            showToast("Termin aktualisiert ✓");
+          } else {
+            await addDoc(collection(db, "events"), { ...docData, createdAt: serverTimestamp() });
+            showToast("Termin gespeichert ✓");
+          }
+          closeAllSheets();
+        }
+      } catch (err) {
+        showToast("Fehler beim Speichern: " + err.message);
+      }
+    });
+
+    document.getElementById("btnDeleteEvent").addEventListener("click", async () => {
+      const editId = document.getElementById("evEditId").value;
+      const editSrc = document.getElementById("evEditSource").value;
+      if (!editId) return;
+      try {
+        if (editSrc === "google") {
+          const calEnc = encodeURIComponent(state.gcal.calendarId);
+          await gcalFetch(`/calendars/${calEnc}/events/${encodeURIComponent(editId)}`, { method: "DELETE" });
+          closeAllSheets();
+          showToast("Aus Google Kalender gelöscht");
+          await syncGoogleEvents(true);
+        } else {
+          await deleteDoc(doc(db, "events", editId));
+          closeAllSheets();
+          showToast("Termin gelöscht");
+        }
+      } catch (err) {
+        showToast("Löschen fehlgeschlagen: " + err.message);
+      }
+    });
+
+    // =========================================================================
+    // 9. TAB 3: ESSENSPLAN
+    // =========================================================================
+    const MEAL_DAYS = [
+      { key: "Mo", label: "Montag" },
+      { key: "Di", label: "Dienstag" },
+      { key: "Mi", label: "Mittwoch" },
+      { key: "Do", label: "Donnerstag" },
+      { key: "Fr", label: "Freitag" },
+      { key: "Sa", label: "Samstag" },
+      { key: "So", label: "Sonntag" }
+    ];
+
+    function getActiveMealMonday() {
+      const mon = getMondayOfDate(new Date());
+      mon.setDate(mon.getDate() + state.mealWeekOffset * 7);
+      return mon;
+    }
+
+    function renderMealPlan() {
+      const mon = getActiveMealMonday();
+      const sun = new Date(mon);
+      sun.setDate(mon.getDate() + 6);
+      const weekKey = getISOWeekKey(mon);
+      const weekData = state.mealPlanWeeks[weekKey] || {};
+      const todayYMD = toYMD(new Date());
+
+      document.getElementById("mealWeekLabel").textContent =
+        state.mealWeekOffset === 0
+          ? `Diese Woche (${mon.getDate()}.${mon.getMonth()+1}. – ${sun.getDate()}.${sun.getMonth()+1}.)`
+          : `KW ${weekKey.split("-W")[1]} (${mon.getDate()}.${mon.getMonth()+1}. – ${sun.getDate()}.${sun.getMonth()+1}.)`;
+
+      const container = document.getElementById("mealPlanContainer");
+      container.innerHTML = MEAL_DAYS.map((day, idx) => {
+        const d = new Date(mon);
+        d.setDate(mon.getDate() + idx);
+        const ymd = toYMD(d);
+        const isToday = ymd === todayYMD;
+        const entry = weekData[day.key] || {};
+        const lunch = entry.lunch || "";
+        const dinner = entry.dinner || "";
+
+        return `
+          <div class="bento-card meal-day-card">
+            <div class="meal-day-head">
+              <div class="meal-day-name">
+                <span>${day.label}</span>
+                <span style="font-size:12.5px; font-weight:600; color:var(--text-muted);">${d.getDate()}.${d.getMonth()+1}.</span>
+                ${isToday ? `<span class="today-badge">Heute</span>` : ""}
+              </div>
+              ${(entry.lunchRecipeId || entry.dinnerRecipeId)
+                ? `<button class="btn btn-soft btn-sm" data-meal-shop-day="${day.key}" type="button">🛒 Zutaten</button>`
+                : ""}
+            </div>
+            <div class="meal-slots">
+              <button class="meal-slot ${lunch ? "filled" : ""}" data-meal-day="${day.key}" data-meal-slot="lunch" type="button">
+                <div class="meal-slot-lbl">☀️ Mittagessen</div>
+                <div class="meal-slot-val">${lunch ? escapeHtml(lunch) : "+ Gericht planen"}</div>
+              </button>
+              <button class="meal-slot ${dinner ? "filled" : ""}" data-meal-day="${day.key}" data-meal-slot="dinner" type="button">
+                <div class="meal-slot-lbl">🌙 Abendessen</div>
+                <div class="meal-slot-val">${dinner ? escapeHtml(dinner) : "+ Gericht planen"}</div>
+              </button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    document.getElementById("btnMealPrevWeek").addEventListener("click", () => { state.mealWeekOffset--; renderMealPlan(); });
+    document.getElementById("btnMealNextWeek").addEventListener("click", () => { state.mealWeekOffset++; renderMealPlan(); });
+    document.getElementById("btnMealThisWeek").addEventListener("click", () => { state.mealWeekOffset = 0; renderMealPlan(); });
+
+    document.getElementById("mealPlanContainer").addEventListener("click", async e => {
+      const shopBtn = e.target.closest("[data-meal-shop-day]");
+      if (shopBtn) {
+        const dayKey = shopBtn.dataset.mealShopDay;
+        const weekKey = getISOWeekKey(getActiveMealMonday());
+        const entry = state.mealPlanWeeks[weekKey]?.[dayKey] || {};
+        const recIds = [entry.lunchRecipeId, entry.dinnerRecipeId].filter(Boolean);
+        let added = 0;
+        for (const rid of recIds) {
+          const rec = state.recipes.find(r => r.id === rid);
+          if (rec?.ingredients?.length) {
+            await addIngredientsToShoppingList(rec.ingredients);
+            added += rec.ingredients.length;
+          }
+        }
+        if (added > 0) showToast(`${added} Zutaten auf Einkaufsliste gesetzt 🛒`);
+        return;
+      }
+
+      const slotBtn = e.target.closest("[data-meal-slot]");
+      if (!slotBtn) return;
+      const dayKey = slotBtn.dataset.mealDay;
+      const slotKey = slotBtn.dataset.mealSlot;
+      const weekKey = getISOWeekKey(getActiveMealMonday());
+      const entry = state.mealPlanWeeks[weekKey]?.[dayKey] || {};
+
+      document.getElementById("mealDayKey").value = dayKey;
+      document.getElementById("mealSlotKey").value = slotKey;
+      const dayLabel = MEAL_DAYS.find(d => d.key === dayKey)?.label || dayKey;
+      document.getElementById("mealSheetTitle").textContent = `${dayLabel} · ${slotKey === "lunch" ? "Mittagessen" : "Abendessen"}`;
+
+      const sel = document.getElementById("mealRecipeSelect");
+      sel.innerHTML = `<option value="">— Freitext eingeben —</option>` +
+        state.recipes.map(r => `<option value="${escapeHtml(r.id)}">${r.isThermomix ? "🌿 " : ""}${escapeHtml(r.title)}</option>`).join("");
+
+      const currentRecId = entry[slotKey + "RecipeId"] || "";
+      sel.value = currentRecId;
+      document.getElementById("mealTextInput").value = entry[slotKey] || "";
+      openSheet("sheetMeal");
+    });
+
+    document.getElementById("mealRecipeSelect").addEventListener("change", e => {
+      const rec = state.recipes.find(r => r.id === e.target.value);
+      if (rec) document.getElementById("mealTextInput").value = rec.title;
+    });
+
+    async function saveMealSlot(textVal, recId) {
+      const dayKey = document.getElementById("mealDayKey").value;
+      const slotKey = document.getElementById("mealSlotKey").value;
+      const weekKey = getISOWeekKey(getActiveMealMonday());
+      const currentWeek = state.mealPlanWeeks[weekKey] || {};
+      const currentDay = { ...(currentWeek[dayKey] || {}) };
+      currentDay[slotKey] = textVal;
+      currentDay[slotKey + "RecipeId"] = recId || "";
+
+      try {
+        await setDoc(doc(db, "mealplan", weekKey), { [dayKey]: currentDay }, { merge: true });
+        closeAllSheets();
+      } catch (err) {
+        showToast("Fehler: " + err.message);
+      }
+    }
+
+    document.getElementById("mealForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const val = document.getElementById("mealTextInput").value.trim();
+      const recId = document.getElementById("mealRecipeSelect").value;
+      saveMealSlot(val, recId);
+    });
+    document.getElementById("btnClearMeal").addEventListener("click", () => saveMealSlot("", ""));
+
+    // =========================================================================
+    // 10. TAB 4: REZEPTE (THERMOMIX / COOKIDOO)
+    // =========================================================================
+    function parseIngredientLine(line) {
+      const clean = line.replace(/^[-•*]\s*/, "").trim();
+      if (!clean) return null;
+      // Match leading quantity + unit (e.g. "300 g", "2 EL", "1/2 TL", "2x", "1 Dose")
+      const m = clean.match(/^(\d+(?:[.,/]\d+)?\s*(?:g|kg|mg|ml|l|dl|cl|el|tl|stk\.?|stück|prise|prisen|bund|dose|dosen|pck\.?|packung|becher|scheibe|scheiben|zehe|zehen|x)?)\s+(.+)$/i);
+      const qty = m ? m[1].trim() : "";
+      const name = m ? m[2].trim() : clean;
+      return { name, qty, category: detectHoferCategory(name) };
+    }
+
+    function highlightTmSteps(stepText) {
+      const safe = escapeHtml(stepText);
+      // Highlight Thermomix patterns like "12 Min. / 100°C / Stufe 2", "5 Sek./Stufe 5", "Varoma", "Linkslauf", "Teigstufe"
+      const tmPattern = /(\d+\s*(?:Min\.?|Sek\.?|Std\.?)(?:\s*\/\s*(?:\d+\s*°\s*C|Varoma))?(?:\s*\/\s*(?:Linkslauf\s*\/?\s*)?(?:Stufe\s*[\d.,]+|Sanftrührstufe|Teigstufe|Turbo))?|\bVaroma\b|\bLinkslauf\b|\bTeigstufe\b|\bSanftrührstufe\b)/gi;
+      return safe.replace(tmPattern, match => `<span class="tm-chip">🌿 ${match}</span>`);
+    }
+
+    async function addIngredientsToShoppingList(ingredients) {
+      const batch = writeBatch(db);
+      const addedBy = (state.user?.displayName || "").split(" ")[0] || "";
+      ingredients.forEach(ing => {
+        const ref = doc(collection(db, "shopping"));
+        batch.set(ref, {
+          name: ing.name,
+          qty: ing.qty || "",
+          category: ing.category || detectHoferCategory(ing.name),
+          checked: false,
+          addedBy,
+          createdAt: serverTimestamp()
+        });
+      });
+      await batch.commit();
+    }
+
+    function renderRecipes() {
+      const q = state.recipeSearch.toLowerCase();
+      const filtered = state.recipes.filter(r => {
+        if (state.recipeFilter === "tm" && !r.isThermomix) return false;
+        if (state.recipeFilter === "fav" && !r.favorite) return false;
+        if (q) {
+          const hay = (r.title + " " + (r.ingredients || []).map(i => i.name).join(" ")).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const container = document.getElementById("recipesContainer");
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="bento-card empty-state">
+            <div class="emoji">🌿</div>
+            <h3>Noch keine Rezepte</h3>
+            <p>Speichere eure Lieblingsgerichte oder importiere direkt aus der Cookidoo-App.</p>
+            <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+              <button id="btnSeedRecipes" class="btn btn-soft btn-sm" type="button">✨ 2 Beispiel-Rezepte laden</button>
+              <button id="btnEmptyAddRec" class="btn btn-primary btn-sm" type="button">＋ Neues Rezept</button>
+            </div>
+          </div>`;
+        document.getElementById("btnEmptyAddRec")?.addEventListener("click", () => openRecipeFormSheet());
+        document.getElementById("btnSeedRecipes")?.addEventListener("click", seedStarterRecipes);
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => `
+        <div class="bento-card recipe-card" data-rec-open="${escapeHtml(r.id)}">
+          <div class="recipe-head">
+            <h3 class="recipe-title">${escapeHtml(r.title)}</h3>
+            <button class="icon-btn" data-rec-fav="${escapeHtml(r.id)}" type="button" style="background:transparent; font-size:20px;">
+              ${r.favorite ? "⭐" : "☆"}
+            </button>
+          </div>
+          <div class="recipe-badges">
+            ${r.isThermomix ? `<span class="badge badge-tm">🌿 Thermomix</span>` : ""}
+            ${r.time ? `<span class="badge">⏱ ${escapeHtml(r.time)} Min.</span>` : ""}
+            ${r.servings ? `<span class="badge">👥 ${escapeHtml(r.servings)} Port.</span>` : ""}
+            <span class="badge">🥕 ${(r.ingredients || []).length} Zutaten</span>
+            ${r.cookidooUrl ? `<span class="badge badge-tm">Cookidoo ↗</span>` : ""}
+          </div>
+        </div>`).join("");
+    }
+
+    async function seedStarterRecipes() {
+      const starters = [
+        {
+          title: "Cremiges Pilzrisotto (TM)",
+          time: 30,
+          servings: 4,
+          isThermomix: true,
+          favorite: true,
+          cookidooUrl: "https://cookidoo.at/",
+          ingredients: [
+            parseIngredientLine("1 Zwiebel"),
+            parseIngredientLine("250 g Champignons"),
+            parseIngredientLine("300 g Risottoreis"),
+            parseIngredientLine("750 ml Gemüsebrühe"),
+            parseIngredientLine("60 g Parmesan"),
+            parseIngredientLine("30 g Butter")
+          ],
+          steps: [
+            "Parmesan in den Mixtopf geben und 10 Sek. / Stufe 10 zerkleinern, umfüllen.",
+            "Zwiebel in den Mixtopf geben und 5 Sek. / Stufe 5 zerkleinern.",
+            "Butter und Champignons zugeben und 4 Min. / 120°C / Linkslauf / Stufe 1 dünsten.",
+            "Risottoreis und Gemüsebrühe zugeben und 18 Min. / 100°C / Linkslauf / Sanftrührstufe garen.",
+            "Parmesan unterrühren und sofort servieren."
+          ]
+        },
+        {
+          title: "Schnelle Pasta mit Ofentomaten & Feta",
+          time: 25,
+          servings: 4,
+          isThermomix: false,
+          favorite: false,
+          cookidooUrl: "",
+          ingredients: [
+            parseIngredientLine("400 g Penne"),
+            parseIngredientLine("500 g Cherrytomaten"),
+            parseIngredientLine("200 g Feta"),
+            parseIngredientLine("2 Zehen Knoblauch"),
+            parseIngredientLine("3 EL Olivenöl"),
+            parseIngredientLine("1 Bund Basilikum")
+          ],
+          steps: [
+            "Backofen auf 200°C vorheizen. Tomaten, Knoblauch und Feta mit Olivenöl in eine Auflaufform geben.",
+            "20 Minuten backen, währenddessen die Pasta al dente kochen.",
+            "Feta und Tomaten mit einer Gabel zerdrücken, Pasta und frisches Basilikum unterheben."
+          ]
+        }
+      ];
+      try {
+        for (const s of starters) {
+          await addDoc(collection(db, "recipes"), { ...s, createdAt: serverTimestamp() });
+        }
+        showToast("Beispiel-Rezepte geladen 🌿");
+      } catch (err) {
+        showToast("Fehler: " + err.message);
+      }
+    }
+
+    document.querySelectorAll("[data-recipe-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.recipeFilter = btn.dataset.recipeFilter;
+        document.querySelectorAll("[data-recipe-filter]").forEach(b => {
+          b.classList.remove("active", "tm-active");
+          if (b === btn) b.classList.add(state.recipeFilter === "tm" ? "tm-active" : "active");
+        });
+        renderRecipes();
+      });
+    });
+
+    document.getElementById("recipeSearch").addEventListener("input", e => {
+      state.recipeSearch = e.target.value;
+      renderRecipes();
+    });
+
+    document.getElementById("btnAddRecipe").addEventListener("click", () => openRecipeFormSheet());
+
+    document.getElementById("recipesContainer").addEventListener("click", async e => {
+      const favBtn = e.target.closest("[data-rec-fav]");
+      if (favBtn) {
+        e.stopPropagation();
+        const rec = state.recipes.find(r => r.id === favBtn.dataset.recFav);
+        if (rec) await updateDoc(doc(db, "recipes", rec.id), { favorite: !rec.favorite });
+        return;
+      }
+      const card = e.target.closest("[data-rec-open]");
+      if (card) openRecipeDetail(card.dataset.recOpen, true);
+    });
+
+    // Recipe Form Sheet (Manual & Cookidoo Import Tabs)
+    function setRecipeFormMode(mode) {
+      document.querySelectorAll("[data-rec-mode]").forEach(b => b.classList.toggle("active", b.dataset.recMode === mode));
+      const isCookidoo = mode === "cookidoo";
+      document.getElementById("cookidooHelperBox").classList.toggle("hidden", !isCookidoo);
+      if (isCookidoo) document.getElementById("recIsTm").checked = true;
+    }
+
+    document.querySelectorAll("[data-rec-mode]").forEach(btn => {
+      btn.addEventListener("click", () => setRecipeFormMode(btn.dataset.recMode));
+    });
+
+    function openRecipeFormSheet(rec = null) {
+      document.getElementById("recipeFormTitle").textContent = rec ? "Rezept bearbeiten" : "Neues Rezept";
+      document.getElementById("recEditId").value = rec ? rec.id : "";
+      document.getElementById("recTitle").value = rec?.title || "";
+      document.getElementById("recTime").value = rec?.time || "";
+      document.getElementById("recServings").value = rec?.servings || 4;
+      document.getElementById("recIsTm").checked = Boolean(rec?.isThermomix);
+      document.getElementById("recCookidooUrl").value = rec?.cookidooUrl || "";
+      document.getElementById("recIngredients").value = (rec?.ingredients || [])
+        .map(i => (i.qty ? `${i.qty} ${i.name}` : i.name)).join("\n");
+      document.getElementById("recSteps").value = (rec?.steps || []).join("\n");
+      setRecipeFormMode(rec?.cookidooUrl ? "cookidoo" : "manual");
+      openSheet("sheetRecipeForm");
+    }
+
+    document.getElementById("recipeForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const editId = document.getElementById("recEditId").value;
+      const title = document.getElementById("recTitle").value.trim();
+      if (!title) return;
+
+      const ingredients = document.getElementById("recIngredients").value
+        .split("\n").map(parseIngredientLine).filter(Boolean);
+      const steps = document.getElementById("recSteps").value
+        .split("\n").map(s => s.trim()).filter(Boolean);
+
+      const data = {
+        title,
+        time: Number(document.getElementById("recTime").value) || null,
+        servings: Number(document.getElementById("recServings").value) || 4,
+        isThermomix: document.getElementById("recIsTm").checked,
+        cookidooUrl: document.getElementById("recCookidooUrl").value.trim(),
+        ingredients,
+        steps
+      };
+
+      try {
+        if (editId) {
+          await updateDoc(doc(db, "recipes", editId), data);
+          showToast("Rezept aktualisiert ✓");
+        } else {
+          await addDoc(collection(db, "recipes"), { ...data, favorite: false, createdAt: serverTimestamp() });
+          showToast("Rezept gespeichert ✓");
+        }
+        closeAllSheets();
+      } catch (err) {
+        showToast("Fehler: " + err.message);
+      }
+    });
+
+    // Recipe Detail Sheet
+    function openRecipeDetail(id, shouldOpen = true) {
+      const rec = state.recipes.find(r => r.id === id);
+      if (!rec) return;
+      state.activeRecipeDetailId = id;
+
+      document.getElementById("detailRecTitle").textContent = rec.title;
+      document.getElementById("detailRecBadges").innerHTML = `
+        ${rec.isThermomix ? `<span class="badge badge-tm">🌿 Thermomix</span>` : ""}
+        ${rec.time ? `<span class="badge">⏱ ${escapeHtml(rec.time)} Min.</span>` : ""}
+        ${rec.servings ? `<span class="badge">👥 ${escapeHtml(rec.servings)} Port.</span>` : ""}`;
+
+      const cookWrap = document.getElementById("detailCookidooWrap");
+      if (rec.cookidooUrl) {
+        cookWrap.classList.remove("hidden");
+        document.getElementById("detailCookidooLink").href = rec.cookidooUrl;
+      } else {
+        cookWrap.classList.add("hidden");
+      }
+
+      const ingList = document.getElementById("detailIngList");
+      if ((rec.ingredients || []).length) {
+        ingList.innerHTML = rec.ingredients.map((ing, idx) => {
+          const cat = getCategoryMeta(ing.category);
+          return `
+            <label class="ing-check-row">
+              <input type="checkbox" checked data-ing-idx="${idx}" />
+              <span style="flex:1;">${ing.qty ? `<strong>${escapeHtml(ing.qty)}</strong> ` : ""}${escapeHtml(ing.name)}</span>
+              <span style="font-size:12px; color:var(--text-light);">${cat.icon}</span>
+            </label>`;
+        }).join("");
+      } else {
+        ingList.innerHTML = `<div style="font-size:13.5px; color:var(--text-muted);">Keine Zutaten hinterlegt.</div>`;
+      }
+
+      const stepsList = document.getElementById("detailStepsList");
+      if ((rec.steps || []).length) {
+        stepsList.innerHTML = rec.steps.map((s, idx) => `
+          <div class="step-item">
+            <div class="step-num">${idx + 1}</div>
+            <div>${highlightTmSteps(s)}</div>
+          </div>`).join("");
+      } else {
+        stepsList.innerHTML = `<div style="font-size:13.5px; color:var(--text-muted);">Keine Schritte hinterlegt.</div>`;
+      }
+
+      if (shouldOpen) openSheet("sheetRecipeDetail");
+    }
+
+    document.getElementById("btnSelectAllIng").addEventListener("click", () => {
+      const boxes = [...document.querySelectorAll("#detailIngList input[type='checkbox']")];
+      const allChecked = boxes.every(b => b.checked);
+      boxes.forEach(b => { b.checked = !allChecked; });
+    });
+
+    document.getElementById("btnPushIngToShop").addEventListener("click", async () => {
+      const rec = state.recipes.find(r => r.id === state.activeRecipeDetailId);
+      if (!rec) return;
+      const checkedIndices = [...document.querySelectorAll("#detailIngList input[type='checkbox']:checked")]
+        .map(b => Number(b.dataset.ingIdx));
+      const selected = checkedIndices.map(i => rec.ingredients[i]).filter(Boolean);
+      if (!selected.length) {
+        showToast("Bitte mindestens eine Zutat auswählen.");
+        return;
+      }
+      try {
+        await addIngredientsToShoppingList(selected);
+        closeAllSheets();
+        showToast(`${selected.length} Zutaten auf Hofer-Liste gesetzt 🛒`);
+      } catch (err) {
+        showToast("Fehler: " + err.message);
+      }
+    });
+
+    document.getElementById("btnDetailEditRec").addEventListener("click", () => {
+      const rec = state.recipes.find(r => r.id === state.activeRecipeDetailId);
+      closeAllSheets();
+      if (rec) openRecipeFormSheet(rec);
+    });
+
+    document.getElementById("btnDetailDeleteRec").addEventListener("click", async () => {
+      if (!state.activeRecipeDetailId) return;
+      try {
+        await deleteDoc(doc(db, "recipes", state.activeRecipeDetailId));
+        state.activeRecipeDetailId = null;
+        closeAllSheets();
+        showToast("Rezept gelöscht");
+      } catch (err) {
+        showToast("Fehler: " + err.message);
+      }
+    });
+
+    // =========================================================================
+    // 11. TAB 5: NOTIZEN
+    // =========================================================================
+    let selectedNoteColor = "white";
+
+    function renderNotes() {
+      const q = state.noteSearch.toLowerCase();
+      const filtered = state.notes.filter(n =>
+        !q || (n.title + " " + n.content).toLowerCase().includes(q)
+      );
+
+      const container = document.getElementById("notesContainer");
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="bento-card empty-state" style="grid-column:1 / -1;">
+            <div class="emoji">📝</div>
+            <h3>Gemeinsame Familien-Pinnwand</h3>
+            <p>Packlisten, wichtige Infos, Kinder-Infos oder Geschenkideen – immer auf allen Handys synchron.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(n => `
+        <div class="note-card note-${escapeHtml(n.color || "white")}" data-note-id="${escapeHtml(n.id)}">
+          <div class="note-title">
+            <span>${escapeHtml(n.title)}</span>
+            ${n.pinned ? `<span>📌</span>` : ""}
+          </div>
+          <div class="note-body">${escapeHtml(n.content || "")}</div>
+          <div class="note-meta">${escapeHtml(n.author || "")}</div>
+        </div>`).join("");
+    }
+
+    document.getElementById("noteSearch").addEventListener("input", e => {
+      state.noteSearch = e.target.value;
+      renderNotes();
+    });
+
+    document.getElementById("noteColorPicker").addEventListener("click", e => {
+      const btn = e.target.closest("[data-color]");
+      if (!btn) return;
+      selectedNoteColor = btn.dataset.color;
+      document.querySelectorAll("#noteColorPicker .color-dot").forEach(d => d.classList.toggle("selected", d === btn));
+    });
+
+    function openNoteSheet(note = null) {
+      document.getElementById("noteSheetTitle").textContent = note ? "Notiz bearbeiten" : "Neue Notiz";
+      document.getElementById("noteEditId").value = note ? note.id : "";
+      document.getElementById("noteTitleInput").value = note?.title || "";
+      document.getElementById("noteContentInput").value = note?.content || "";
+      document.getElementById("notePinnedInput").checked = Boolean(note?.pinned);
+      selectedNoteColor = note?.color || "white";
+      document.querySelectorAll("#noteColorPicker .color-dot").forEach(d => d.classList.toggle("selected", d.dataset.color === selectedNoteColor));
+      document.getElementById("btnDeleteNote").classList.toggle("hidden", !note);
+      openSheet("sheetNote");
+    }
+
+    document.getElementById("btnAddNote").addEventListener("click", () => openNoteSheet());
+
+    document.getElementById("notesContainer").addEventListener("click", e => {
+      const card = e.target.closest("[data-note-id]");
+      if (!card) return;
+      const note = state.notes.find(n => n.id === card.dataset.noteId);
+      if (note) openNoteSheet(note);
+    });
+
+    document.getElementById("noteForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const editId = document.getElementById("noteEditId").value;
+      const title = document.getElementById("noteTitleInput").value.trim();
+      const content = document.getElementById("noteContentInput").value.trim();
+      const pinned = document.getElementById("notePinnedInput").checked;
+      const author = (state.user?.displayName || "").split(" ")[0] || "";
+      if (!title) return;
+
+      const data = { title, content, pinned, color: selectedNoteColor, author, updatedAt: serverTimestamp() };
+      try {
+        if (editId) {
+          await updateDoc(doc(db, "notes", editId), data);
+          showToast("Notiz aktualisiert ✓");
+        } else {
+          await addDoc(collection(db, "notes"), data);
+          showToast("Notiz gespeichert ✓");
+        }
+        closeAllSheets();
+      } catch (err) {
+        showToast("Fehler: " + err.message);
+      }
+    });
+
+    document.getElementById("btnDeleteNote").addEventListener("click", async () => {
+      const editId = document.getElementById("noteEditId").value;
+      if (!editId) return;
+      try {
+        await deleteDoc(doc(db, "notes", editId));
+        closeAllSheets();
+        showToast("Notiz gelöscht");
+      } catch (err) {
+        showToast("Fehler: " + err.message);
+      }
+    });
+  </script>
+</body>
+</html>
